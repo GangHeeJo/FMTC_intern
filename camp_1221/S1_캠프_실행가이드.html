@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S1 캠프 실행 가이드</title>
+<meta name="claude:search" content="S1 자율주행차를 켜는 방법을 정리한 실행 가이드. 코드 여는 법, 폴더 구조, 설치, 터미널별 실행 명령, 정지와 문제 해결을 담았고 명령마다 복사 버튼이 있다.">
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--fg:#1c2330;--mut:#5d6778;--line:#dde1e8;--acc:#1f5fbf;--code:#10151f;--codefg:#e6edf7;--warn:#fff3d6;--warnline:#e0a100}
+@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1a1f28;--fg:#e6e9ef;--mut:#9aa4b5;--line:#2c333f;--acc:#79a9f5;--code:#0b0e14;--codefg:#dbe4f2;--warn:#3a2f10;--warnline:#c99400}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:38px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}h3{font-size:16px;margin:20px 0 6px}
+p{margin:8px 0}.mut{color:var(--mut)}a{color:var(--acc)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+nav a{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;text-decoration:none}
+.warn{background:var(--warn);border-left:4px solid var(--warnline);padding:10px 14px;border-radius:4px;margin:12px 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+code{font-family:Consolas,monospace;font-size:.92em}
+.cmd{position:relative;margin:8px 0}
+pre{background:var(--code);color:var(--codefg);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:0;font:13px/1.55 Consolas,monospace}
+button{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border:0;border-radius:5px;background:#3a4556;color:#fff;cursor:pointer}
+.t{font-weight:700;margin:14px 0 2px}
+</style>
+</head>
+<body>
+<main>
+<h1>S1 캠프 실행 가이드</h1>
+<p class="mut">실차용 수정판 r32 + 학습 조향 추가분 n1 기준 · 2026-12-19 작성</p>
+<div class="warn"><b>어디까지 확인했나.</b> 빌드와 <code>lane_trace</code>·<code>obs_evade</code>·<code>decision_auto</code>·<code>cmd_mux</code>·<code>mission_manager</code>·<code>steer_net</code> 실행은 PC의 ROS 2 시뮬레이션에서 확인했습니다. <b>실차, 카메라, 라이다, 조이스틱, <code>sign_detect</code>, launch 한 번에 켜기는 확인하지 않았습니다.</b> 그 부분의 명령은 코드와 문서를 읽고 적은 것입니다.</div>
+<nav><a href="#env">환경</a><a href="#open">코드 열기</a><a href="#tree">구조</a><a href="#install">설치</a><a href="#check">장치 확인</a><a href="#run">실행</a><a href="#stop">정지</a><a href="#fix">문제 해결</a><a href="#model">모델 비교</a></nav>
+
+<h2 id="env">1. 어떤 환경에서 실행하나</h2>
+<div class="wrap"><table>
+<tr><th>항목</th><th>필요한 것</th></tr>
+<tr><td>운영체제</td><td><b>Ubuntu 22.04 (리눅스를 직접 설치한 노트북)</b>. Windows에서는 실차를 돌릴 수 없고, WSL·가상머신은 카메라 영상이 제대로 오지 않습니다.</td></tr>
+<tr><td>ROS</td><td>ROS 2 Humble</td></tr>
+<tr><td>실행 도구</td><td><b>터미널</b> (<code>Ctrl+Alt+T</code>). VS Code는 코드를 볼 때만 쓰고, 없어도 실행됩니다.</td></tr>
+<tr><td>USB로 꽂는 것</td><td>아두이노, 라이다, 카메라 2대(차선·신호등), 조이스틱</td></tr>
+</table></div>
+
+<h2 id="open">2. 코드 여는 법</h2>
+<p><b>보기만 할 때(Windows)</b>: <code>S1_실차용_수정판_r32_전체.zip</code>의 압축을 풀고 VS Code에서 <b>파일 → 폴더 열기</b>로 안의 <code>S1</code> 폴더를 엽니다. <code>steer_net</code>은 n1 zip의 <code>S1</code> 폴더에 있습니다.</p>
+<p><b>차량 노트북(Ubuntu)</b>: 4번 설치를 마친 뒤</p>
+<div class="cmd"><pre>code ~/s1_ws/src/S1</pre></div>
+<p>코드나 yaml을 고치면 저장한 뒤 <b>그 노드만 <code>Ctrl+C</code>로 끄고 다시 켭니다</b>. (<code>--symlink-install</code>로 빌드한 경우. 파일을 새로 추가했거나 아두이노 펌웨어를 고친 경우는 다릅니다.)</p>
+
+<h2 id="tree">3. 코드 구조</h2>
+<pre>S1/
+├─ s1_stack/            명령을 고르고 아두이노로 보내는 부분
+│  ├─ launch/s1_stack.launch.py   한 번에 켜는 파일
+│  ├─ config/  front_1019.yaml(현행) · mode_time_trial.yaml · mode_mission.yaml
+│  └─ s1_stack/  decision_auto.py · cmd_mux.py · serial_sender.py
+│                joy_to_twist.py · key_control.py · mission_manager.py · park_mission.py
+├─ lane_trace/          차선·정지선 검출 (규칙 기반)
+├─ steer_net/           차선을 보고 조향 (학습 모델, n1에서 추가)
+│  ├─ model/best_ss.onnx
+│  └─ config/steer_net.yaml
+├─ obs_evade/           라이다로 장애물 회피(차로 변경)
+├─ sign_detect/         신호등 인식 (YOLO, best_0808.pt)
+├─ sllidar_ros2/        라이다 드라이버
+├─ Arduino/S1/S1.ino    모터·조향 펌웨어 (아두이노에 올라가는 코드)
+├─ scripts/             점검·시험 도구
+└─ udev/                USB 장치 이름 고정 규칙</pre>
+<h3>신호가 흐르는 순서</h3>
+<pre>카메라 → lane_trace 또는 steer_net ─ /cmd_lane ─┐
+라이다 → obs_evade ─ /cmd_obs ──────────────────┤→ decision_auto ─ /cmd_auto ─┐
+신호등 → sign_detect, 정지선 → lane_trace ──────┘                              ├→ cmd_mux → serial_sender → 아두이노
+조이스틱 → joy_to_twist ─ /cmd_manual ─────────────────────────────────────────┘</pre>
+
+<h2 id="install">4. 설치 (노트북마다 한 번)</h2>
+<p>두 zip 파일을 <code>~/Downloads</code>(다운로드 폴더)에 넣고, ROS 2 Humble이 설치된 상태에서 시작합니다. 인터넷이 필요합니다.</p>
+<div class="t">① 필요한 패키지 (이미 S1을 돌리던 노트북이면 건너뜀)</div>
+<div class="cmd"><pre>sudo apt update
+sudo apt install -y ros-humble-usb-cam ros-humble-cv-bridge ros-humble-joy python3-colcon-common-extensions python3-pip v4l-utils
+pip install ultralytics torch torchvision pyserial "numpy<2.0" "setuptools==58.2.0"
+pip uninstall -y opencv-python opencv-python-headless
+sudo usermod -aG dialout,video $USER</pre></div>
+<p class="mut">마지막 줄을 실행했으면 <b>로그아웃했다가 다시 로그인</b>해야 적용됩니다.</p>
+<div class="t">② 코드 풀고 빌드</div>
+<p><code>~/s1_ws/src/S1</code>이 이미 있으면 먼저 옮겨 둡니다: <code>mv ~/s1_ws/src/S1 ~/S1_backup</code></p>
+<div class="cmd"><pre>mkdir -p ~/s1_ws/src ~/tmp_s1 && cd ~/tmp_s1
+unzip -q -o ~/Downloads/S1_실차용_수정판_r32_전체.zip -d r32
+unzip -q -o ~/Downloads/S1_steer_net_추가분_n1.zip -d n1
+cp -a r32/*/S1 ~/s1_ws/src/S1
+cp -a n1/*/S1/. ~/s1_ws/src/S1/
+pip install "onnxruntime==1.23.2" "numpy<2.0"
+source /opt/ros/humble/setup.bash
+cd ~/s1_ws && colcon build --symlink-install</pre></div>
+<p>마지막에 <code>Summary: ... packages finished</code>가 나오면 성공입니다. <code>sllidar_ros2</code>의 경고(stderr)는 빌드 실패가 아닙니다.</p>
+<div class="t">③ 터미널을 열 때마다 자동으로 불러오게 하기</div>
+<p><code>TEAM=1</code>의 숫자를 <b>팀 번호로 바꿔서</b> 실행합니다. 같은 와이파이의 다른 팀 차와 명령이 섞이지 않게 합니다.</p>
+<div class="cmd"><pre>TEAM=1
+cat >> ~/.bashrc &lt;&lt;EOF
+source /opt/ros/humble/setup.bash
+source ~/s1_ws/install/setup.bash
+export ROS_DOMAIN_ID=$TEAM
+export CFG=~/s1_ws/src/S1/s1_stack/config/front_1019.yaml
+export NET=~/s1_ws/src/S1/steer_net/config/steer_net.yaml
+EOF</pre></div>
+<p><b>그다음 터미널을 새로 엽니다.</b></p>
+
+<h2 id="check">5. 장치 확인 (실행 전마다)</h2>
+<div class="cmd"><pre>ls -l /dev/arduino_mega /dev/rplidar /dev/cam_lane /dev/cam_front /dev/input/js0</pre></div>
+<p>5개가 모두 보여야 합니다. 안 보이면 이름 규칙을 설치합니다.</p>
+<div class="cmd"><pre>sudo cp ~/s1_ws/src/S1/udev/99-robot.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules && sudo udevadm trigger</pre></div>
+<div class="warn">규칙 파일에는 <b>특정 차 한 대의 장치 일련번호</b>가 적혀 있습니다. 다른 차는 규칙을 설치해도 안 보일 수 있고, 그때는 그 차의 일련번호로 파일을 고쳐야 합니다. 일련번호는 <code>udevadm info -a -n /dev/ttyACM0 | grep -m1 '{serial}'</code>(카메라는 <code>/dev/video0</code>)로 확인합니다.</div>
+
+<h2 id="run">6. 실행</h2>
+<div class="warn"><b>처음에는 바퀴를 바닥에서 띄우고</b> 실행합니다. 켠 직후는 정지 모드입니다. <code>key_control</code> 창에서 <b>Space</b>로 출발, 달리는 중 <b>아무 키</b>로 정지.</div>
+<p>칸마다 <b>터미널을 하나씩 새로 열어</b> 위에서부터 실행합니다. 네 가지 중 <b>하나만</b> 고릅니다. 다른 구성으로 바꿀 때는 모두 <code>Ctrl+C</code>로 끄고 시작합니다.</p>
+
+<h3>A. 시간 측정 · 규칙 기반</h3>
+<div class="t">터미널 1</div><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=time_trial</pre></div>
+<div class="t">터미널 2</div><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG</pre></div>
+<div class="t">터미널 3 (출발·정지)</div><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div>
+
+<h3>B. 시간 측정 · 학습 기반</h3>
+<p><code>lane_trace</code>는 <b>켜지 않습니다</b>.</p>
+<div class="t">터미널 1</div><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=time_trial</pre></div>
+<div class="t">터미널 2</div><div class="cmd"><pre>ros2 run steer_net steer_net --ros-args --params-file $NET</pre></div>
+<div class="t">터미널 3</div><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div>
+
+<h3>C. 미션(장애물·신호등) · 규칙 기반</h3>
+<div class="t">터미널 1</div><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=mission</pre></div>
+<div class="t">터미널 2</div><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG</pre></div>
+<div class="t">터미널 3</div><div class="cmd"><pre>ros2 run obs_evade obs_evade --ros-args --params-file $CFG</pre></div>
+<div class="t">터미널 4</div><div class="cmd"><pre>ros2 run sign_detect sign_detect</pre></div>
+<div class="t">터미널 5 (o = 장애물 미션, Space = 출발)</div><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div>
+
+<h3>D. 미션 · 학습 기반</h3>
+<p>C와 같고, <b>터미널 2를 아래처럼 바꾸고 터미널 6을 추가</b>합니다. 조향은 모델이, 정지선과 차로 변경 판단은 <code>lane_trace</code>가 맡습니다.</p>
+<div class="t">터미널 2 (끝의 -r 부분이 꼭 있어야 함)</div><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG -r /cmd_lane:=/cmd_lane_cv</pre></div>
+<div class="t">터미널 6</div><div class="cmd"><pre>ros2 run steer_net steer_net --ros-args --params-file $NET</pre></div>
+
+<h3>확인과 조정</h3>
+<div class="cmd"><pre>ros2 node list
+ros2 topic info /cmd_lane        # Publisher count: 1 이어야 함
+ros2 topic hz /cam_lane/image_raw
+python3 ~/s1_ws/src/S1/scripts/net_tools/net_watch.py      # 학습 모델 상태·계산 시간
+ros2 param set /serial_sender th_scale 450                 # 속도
+ros2 param set /steer_net stn_per_unit 43.6                # 학습 모델의 조향 세기</pre></div>
+<p><b>학습 기반의 카메라 맞추기</b>: 직선 구간 2차로 가운데에 차를 세우고, <code>net_watch</code>의 차선 값이 <b>x 550, 각 1.11 rad</b> 근처가 되도록 차선 카메라를 조절합니다. 모델이 '왼쪽'이라 할 때 바퀴가 오른쪽으로 꺾이면 <code>steer_net.yaml</code>의 <code>invert_steer: true</code>.</p>
+
+<h2 id="stop">7. 정지하는 방법</h2>
+<ol>
+<li><code>key_control</code> 창에서 아무 키 (창이 선택되어 있어야 함)</li>
+<li>조이스틱 <b>Y</b></li>
+<li>전원 끄기 (멀티탭 스위치·배터리)</li>
+</ol>
+<p>고장으로 멈췄거나 <code>decision_auto</code>를 다시 켰으면 <b>정지(Y) → 자동(A 또는 Space)</b> 순서로 다시 출발합니다.</p>
+
+<h2 id="fix">8. 문제 해결</h2>
+<div class="wrap"><table>
+<tr><th>증상</th><th>확인할 것</th></tr>
+<tr><td><code>Package '...' not found</code></td><td>새 터미널에서 <code>source ~/s1_ws/install/setup.bash</code>, 빌드했는지 확인</td></tr>
+<tr><td><code>STALE INPUT - STOPPING</code></td><td>필요한 입력(차선·라이다 등)이 안 옴. <code>ros2 node list</code>로 꺼진 노드 확인</td></tr>
+<tr><td>steer_net: <code>/cmd_lane을 보내는 노드가 둘 이상</code></td><td><code>lane_trace</code>를 <code>-r /cmd_lane:=/cmd_lane_cv</code> 없이 켠 것</td></tr>
+<tr><td>steer_net: <code>no camera image</code></td><td><code>/dev/cam_lane</code>, 카메라 USB</td></tr>
+<tr><td>steer_net: <code>model ... ms (&gt; 100)</code> 반복</td><td>계산이 밀림. 다른 프로그램을 끄기. 계속되면 학습 기반 주행을 하지 않는 것이 안전</td></tr>
+<tr><td>빨간불에 안 섬(D 구성)</td><td><code>lane_trace</code>와 <code>sign_detect</code>가 켜져 있는지</td></tr>
+<tr><td>핸들이 안 움직임</td><td>아두이노 USB, 모드가 자동인지(Space/A)</td></tr>
+</table></div>
+
+<h2 id="model">9. 모델 비교 (시뮬레이션, D 구성)</h2>
+<div class="wrap"><table>
+<tr><th>모델</th><th>장애물 3대</th><th>계산 시간(중앙값)</th><th>시험 횟수</th></tr>
+<tr><td><b>best_ss (설치되는 것)</b></td><td>모두 통과</td><td>약 37 ms</td><td>단독 2회</td></tr>
+<tr><td>best_f</td><td>3번째에 충돌</td><td>31 ms</td><td>1회</td></tr>
+<tr><td>best_res</td><td>3번째에 충돌</td><td>145 ms</td><td>1회</td></tr>
+</table></div>
+<p class="mut">그려 만든 직선 도로 영상의 결과입니다. 실제 트랙·커브·햇빛에서의 성능은 알 수 없습니다. best_ss도 다른 시뮬레이션과 동시에 돌려 계산이 느려졌을 때는 3번째 장애물에 부딪혔습니다.</p>
+</main>
+<script>
+document.querySelectorAll('.cmd').forEach(d=>{const b=document.createElement('button');b.textContent='복사';b.onclick=()=>navigator.clipboard.writeText(d.querySelector('pre').textContent).then(()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500)},()=>b.textContent='직접 선택');d.appendChild(b)})
+</script>
+</body>
+</html>

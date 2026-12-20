@@ -5,80 +5,458 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S1 캠프 실행 가이드</title>
 <meta name="claude:search" content="S1 자율주행차를 켜는 방법을 정리한 실행 가이드. 코드 여는 법, 폴더 구조, 설치, 터미널별 실행 명령, 정지와 문제 해결을 담았고 명령마다 복사 버튼이 있다.">
-<style>
-:root{--bg:#f7f8fa;--card:#fff;--fg:#1c2330;--mut:#5d6778;--line:#dde1e8;--acc:#1f5fbf;--code:#10151f;--codefg:#e6edf7;--warn:#fff3d6;--warnline:#e0a100}
-@media(prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1a1f28;--fg:#e6e9ef;--mut:#9aa4b5;--line:#2c333f;--acc:#79a9f5;--code:#0b0e14;--codefg:#dbe4f2;--warn:#3a2f10;--warnline:#c99400}}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>:root{color-scheme:light}*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.katex{font:normal 1.21em KaTeX_Main,Times New Roman,serif;line-height:1.2;text-indent:0;text-rendering:auto}.katex *{-ms-high-contrast-adjust:none!important;border-color:currentColor}.katex .katex-version:after{content:"0.16.11"}.katex .katex-mathml{clip:rect(1px,1px,1px,1px);border:0;height:1px;overflow:hidden;padding:0;position:absolute;width:1px}.katex .katex-html>.newline{display:block}.katex .base{position:relative;white-space:nowrap;width:-webkit-min-content;width:-moz-min-content;width:min-content}.katex .base,.katex .strut{display:inline-block}.katex .textbf{font-weight:700}.katex .textit{font-style:italic}.katex .textrm{font-family:KaTeX_Main}.katex .textsf{font-family:KaTeX_SansSerif}.katex .texttt{font-family:KaTeX_Typewriter}.katex .mathnormal{font-family:KaTeX_Math;font-style:italic}.katex .mathit{font-family:KaTeX_Main;font-style:italic}.katex .mathrm{font-style:normal}.katex .mathbf{font-family:KaTeX_Main;font-weight:700}.katex .boldsymbol{font-family:KaTeX_Math;font-style:italic;font-weight:700}.katex .amsrm,.katex .mathbb,.katex .textbb{font-family:KaTeX_AMS}.katex .mathcal{font-family:KaTeX_Caligraphic}.katex .mathfrak,.katex .textfrak{font-family:KaTeX_Fraktur}.katex .mathboldfrak,.katex .textboldfrak{font-family:KaTeX_Fraktur;font-weight:700}.katex .mathtt{font-family:KaTeX_Typewriter}.katex .mathscr,.katex .textscr{font-family:KaTeX_Script}.katex .mathsf,.katex .textsf{font-family:KaTeX_SansSerif}.katex .mathboldsf,.katex .textboldsf{font-family:KaTeX_SansSerif;font-weight:700}.katex .mathitsf,.katex .textitsf{font-family:KaTeX_SansSerif;font-style:italic}.katex .mainrm{font-family:KaTeX_Main;font-style:normal}.katex .vlist-t{border-collapse:collapse;display:inline-table;table-layout:fixed}.katex .vlist-r{display:table-row}.katex .vlist{display:table-cell;position:relative;vertical-align:bottom}.katex .vlist>span{display:block;height:0;position:relative}.katex .vlist>span>span{display:inline-block}.katex .vlist>span>.pstrut{overflow:hidden;width:0}.katex .vlist-t2{margin-right:-2px}.katex .vlist-s{display:table-cell;font-size:1px;min-width:2px;vertical-align:bottom;width:2px}.katex .vbox{align-items:baseline;display:inline-flex;flex-direction:column}.katex .hbox{width:100%}.katex .hbox,.katex .thinbox{display:inline-flex;flex-direction:row}.katex .thinbox{max-width:0;width:0}.katex .msupsub{text-align:left}.katex .mfrac>span>span{text-align:center}.katex .mfrac .frac-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline,.katex .hline,.katex .mfrac .frac-line,.katex .overline .overline-line,.katex .rule,.katex .underline .underline-line{min-height:1px}.katex .mspace{display:inline-block}.katex .clap,.katex .llap,.katex .rlap{position:relative;width:0}.katex .clap>.inner,.katex .llap>.inner,.katex .rlap>.inner{position:absolute}.katex .clap>.fix,.katex .llap>.fix,.katex .rlap>.fix{display:inline-block}.katex .llap>.inner{right:0}.katex .clap>.inner,.katex .rlap>.inner{left:0}.katex .clap>.inner>span{margin-left:-50%;margin-right:50%}.katex .rule{border:0 solid;display:inline-block;position:relative}.katex .hline,.katex .overline .overline-line,.katex .underline .underline-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline{border-bottom-style:dashed;display:inline-block;width:100%}.katex .sqrt>.root{margin-left:.2777777778em;margin-right:-.5555555556em}.katex .fontsize-ensurer.reset-size1.size1,.katex .sizing.reset-size1.size1{font-size:1em}.katex .fontsize-ensurer.reset-size1.size2,.katex .sizing.reset-size1.size2{font-size:1.2em}.katex .fontsize-ensurer.reset-size1.size3,.katex .sizing.reset-size1.size3{font-size:1.4em}.katex .fontsize-ensurer.reset-size1.size4,.katex .sizing.reset-size1.size4{font-size:1.6em}.katex .fontsize-ensurer.reset-size1.size5,.katex .sizing.reset-size1.size5{font-size:1.8em}.katex .fontsize-ensurer.reset-size1.size6,.katex .sizing.reset-size1.size6{font-size:2em}.katex .fontsize-ensurer.reset-size1.size7,.katex .sizing.reset-size1.size7{font-size:2.4em}.katex .fontsize-ensurer.reset-size1.size8,.katex .sizing.reset-size1.size8{font-size:2.88em}.katex .fontsize-ensurer.reset-size1.size9,.katex .sizing.reset-size1.size9{font-size:3.456em}.katex .fontsize-ensurer.reset-size1.size10,.katex .sizing.reset-size1.size10{font-size:4.148em}.katex .fontsize-ensurer.reset-size1.size11,.katex .sizing.reset-size1.size11{font-size:4.976em}.katex .fontsize-ensurer.reset-size2.size1,.katex .sizing.reset-size2.size1{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size2.size2,.katex .sizing.reset-size2.size2{font-size:1em}.katex .fontsize-ensurer.reset-size2.size3,.katex .sizing.reset-size2.size3{font-size:1.1666666667em}.katex .fontsize-ensurer.reset-size2.size4,.katex .sizing.reset-size2.size4{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size2.size5,.katex .sizing.reset-size2.size5{font-size:1.5em}.katex .fontsize-ensurer.reset-size2.size6,.katex .sizing.reset-size2.size6{font-size:1.6666666667em}.katex .fontsize-ensurer.reset-size2.size7,.katex .sizing.reset-size2.size7{font-size:2em}.katex .fontsize-ensurer.reset-size2.size8,.katex .sizing.reset-size2.size8{font-size:2.4em}.katex .fontsize-ensurer.reset-size2.size9,.katex .sizing.reset-size2.size9{font-size:2.88em}.katex .fontsize-ensurer.reset-size2.size10,.katex .sizing.reset-size2.size10{font-size:3.4566666667em}.katex .fontsize-ensurer.reset-size2.size11,.katex .sizing.reset-size2.size11{font-size:4.1466666667em}.katex .fontsize-ensurer.reset-size3.size1,.katex .sizing.reset-size3.size1{font-size:.7142857143em}.katex .fontsize-ensurer.reset-size3.size2,.katex .sizing.reset-size3.size2{font-size:.8571428571em}.katex .fontsize-ensurer.reset-size3.size3,.katex .sizing.reset-size3.size3{font-size:1em}.katex .fontsize-ensurer.reset-size3.size4,.katex .sizing.reset-size3.size4{font-size:1.1428571429em}.katex .fontsize-ensurer.reset-size3.size5,.katex .sizing.reset-size3.size5{font-size:1.2857142857em}.katex .fontsize-ensurer.reset-size3.size6,.katex .sizing.reset-size3.size6{font-size:1.4285714286em}.katex .fontsize-ensurer.reset-size3.size7,.katex .sizing.reset-size3.size7{font-size:1.7142857143em}.katex .fontsize-ensurer.reset-size3.size8,.katex .sizing.reset-size3.size8{font-size:2.0571428571em}.katex .fontsize-ensurer.reset-size3.size9,.katex .sizing.reset-size3.size9{font-size:2.4685714286em}.katex .fontsize-ensurer.reset-size3.size10,.katex .sizing.reset-size3.size10{font-size:2.9628571429em}.katex .fontsize-ensurer.reset-size3.size11,.katex .sizing.reset-size3.size11{font-size:3.5542857143em}.katex .fontsize-ensurer.reset-size4.size1,.katex .sizing.reset-size4.size1{font-size:.625em}.katex .fontsize-ensurer.reset-size4.size2,.katex .sizing.reset-size4.size2{font-size:.75em}.katex .fontsize-ensurer.reset-size4.size3,.katex .sizing.reset-size4.size3{font-size:.875em}.katex .fontsize-ensurer.reset-size4.size4,.katex .sizing.reset-size4.size4{font-size:1em}.katex .fontsize-ensurer.reset-size4.size5,.katex .sizing.reset-size4.size5{font-size:1.125em}.katex .fontsize-ensurer.reset-size4.size6,.katex .sizing.reset-size4.size6{font-size:1.25em}.katex .fontsize-ensurer.reset-size4.size7,.katex .sizing.reset-size4.size7{font-size:1.5em}.katex .fontsize-ensurer.reset-size4.size8,.katex .sizing.reset-size4.size8{font-size:1.8em}.katex .fontsize-ensurer.reset-size4.size9,.katex .sizing.reset-size4.size9{font-size:2.16em}.katex .fontsize-ensurer.reset-size4.size10,.katex .sizing.reset-size4.size10{font-size:2.5925em}.katex .fontsize-ensurer.reset-size4.size11,.katex .sizing.reset-size4.size11{font-size:3.11em}.katex .fontsize-ensurer.reset-size5.size1,.katex .sizing.reset-size5.size1{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size5.size2,.katex .sizing.reset-size5.size2{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size5.size3,.katex .sizing.reset-size5.size3{font-size:.7777777778em}.katex .fontsize-ensurer.reset-size5.size4,.katex .sizing.reset-size5.size4{font-size:.8888888889em}.katex .fontsize-ensurer.reset-size5.size5,.katex .sizing.reset-size5.size5{font-size:1em}.katex .fontsize-ensurer.reset-size5.size6,.katex .sizing.reset-size5.size6{font-size:1.1111111111em}.katex .fontsize-ensurer.reset-size5.size7,.katex .sizing.reset-size5.size7{font-size:1.3333333333em}.katex .fontsize-ensurer.reset-size5.size8,.katex .sizing.reset-size5.size8{font-size:1.6em}.katex .fontsize-ensurer.reset-size5.size9,.katex .sizing.reset-size5.size9{font-size:1.92em}.katex .fontsize-ensurer.reset-size5.size10,.katex .sizing.reset-size5.size10{font-size:2.3044444444em}.katex .fontsize-ensurer.reset-size5.size11,.katex .sizing.reset-size5.size11{font-size:2.7644444444em}.katex .fontsize-ensurer.reset-size6.size1,.katex .sizing.reset-size6.size1{font-size:.5em}.katex .fontsize-ensurer.reset-size6.size2,.katex .sizing.reset-size6.size2{font-size:.6em}.katex .fontsize-ensurer.reset-size6.size3,.katex .sizing.reset-size6.size3{font-size:.7em}.katex .fontsize-ensurer.reset-size6.size4,.katex .sizing.reset-size6.size4{font-size:.8em}.katex .fontsize-ensurer.reset-size6.size5,.katex .sizing.reset-size6.size5{font-size:.9em}.katex .fontsize-ensurer.reset-size6.size6,.katex .sizing.reset-size6.size6{font-size:1em}.katex .fontsize-ensurer.reset-size6.size7,.katex .sizing.reset-size6.size7{font-size:1.2em}.katex .fontsize-ensurer.reset-size6.size8,.katex .sizing.reset-size6.size8{font-size:1.44em}.katex .fontsize-ensurer.reset-size6.size9,.katex .sizing.reset-size6.size9{font-size:1.728em}.katex .fontsize-ensurer.reset-size6.size10,.katex .sizing.reset-size6.size10{font-size:2.074em}.katex .fontsize-ensurer.reset-size6.size11,.katex .sizing.reset-size6.size11{font-size:2.488em}.katex .fontsize-ensurer.reset-size7.size1,.katex .sizing.reset-size7.size1{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size7.size2,.katex .sizing.reset-size7.size2{font-size:.5em}.katex .fontsize-ensurer.reset-size7.size3,.katex .sizing.reset-size7.size3{font-size:.5833333333em}.katex .fontsize-ensurer.reset-size7.size4,.katex .sizing.reset-size7.size4{font-size:.6666666667em}.katex .fontsize-ensurer.reset-size7.size5,.katex .sizing.reset-size7.size5{font-size:.75em}.katex .fontsize-ensurer.reset-size7.size6,.katex .sizing.reset-size7.size6{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size7.size7,.katex .sizing.reset-size7.size7{font-size:1em}.katex .fontsize-ensurer.reset-size7.size8,.katex .sizing.reset-size7.size8{font-size:1.2em}.katex .fontsize-ensurer.reset-size7.size9,.katex .sizing.reset-size7.size9{font-size:1.44em}.katex .fontsize-ensurer.reset-size7.size10,.katex .sizing.reset-size7.size10{font-size:1.7283333333em}.katex .fontsize-ensurer.reset-size7.size11,.katex .sizing.reset-size7.size11{font-size:2.0733333333em}.katex .fontsize-ensurer.reset-size8.size1,.katex .sizing.reset-size8.size1{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size8.size2,.katex .sizing.reset-size8.size2{font-size:.4166666667em}.katex .fontsize-ensurer.reset-size8.size3,.katex .sizing.reset-size8.size3{font-size:.4861111111em}.katex .fontsize-ensurer.reset-size8.size4,.katex .sizing.reset-size8.size4{font-size:.5555555556em}.katex .fontsize-ensurer.reset-size8.size5,.katex .sizing.reset-size8.size5{font-size:.625em}.katex .fontsize-ensurer.reset-size8.size6,.katex .sizing.reset-size8.size6{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size8.size7,.katex .sizing.reset-size8.size7{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size8.size8,.katex .sizing.reset-size8.size8{font-size:1em}.katex .fontsize-ensurer.reset-size8.size9,.katex .sizing.reset-size8.size9{font-size:1.2em}.katex .fontsize-ensurer.reset-size8.size10,.katex .sizing.reset-size8.size10{font-size:1.4402777778em}.katex .fontsize-ensurer.reset-size8.size11,.katex .sizing.reset-size8.size11{font-size:1.7277777778em}.katex .fontsize-ensurer.reset-size9.size1,.katex .sizing.reset-size9.size1{font-size:.2893518519em}.katex .fontsize-ensurer.reset-size9.size2,.katex .sizing.reset-size9.size2{font-size:.3472222222em}.katex .fontsize-ensurer.reset-size9.size3,.katex .sizing.reset-size9.size3{font-size:.4050925926em}.katex .fontsize-ensurer.reset-size9.size4,.katex .sizing.reset-size9.size4{font-size:.462962963em}.katex .fontsize-ensurer.reset-size9.size5,.katex .sizing.reset-size9.size5{font-size:.5208333333em}.katex .fontsize-ensurer.reset-size9.size6,.katex .sizing.reset-size9.size6{font-size:.5787037037em}.katex .fontsize-ensurer.reset-size9.size7,.katex .sizing.reset-size9.size7{font-size:.6944444444em}.katex .fontsize-ensurer.reset-size9.size8,.katex .sizing.reset-size9.size8{font-size:.8333333333em}.katex .fontsize-ensurer.reset-size9.size9,.katex .sizing.reset-size9.size9{font-size:1em}.katex .fontsize-ensurer.reset-size9.size10,.katex .sizing.reset-size9.size10{font-size:1.2002314815em}.katex .fontsize-ensurer.reset-size9.size11,.katex .sizing.reset-size9.size11{font-size:1.4398148148em}.katex .fontsize-ensurer.reset-size10.size1,.katex .sizing.reset-size10.size1{font-size:.2410800386em}.katex .fontsize-ensurer.reset-size10.size2,.katex .sizing.reset-size10.size2{font-size:.2892960463em}.katex .fontsize-ensurer.reset-size10.size3,.katex .sizing.reset-size10.size3{font-size:.337512054em}.katex .fontsize-ensurer.reset-size10.size4,.katex .sizing.reset-size10.size4{font-size:.3857280617em}.katex .fontsize-ensurer.reset-size10.size5,.katex .sizing.reset-size10.size5{font-size:.4339440694em}.katex .fontsize-ensurer.reset-size10.size6,.katex .sizing.reset-size10.size6{font-size:.4821600771em}.katex .fontsize-ensurer.reset-size10.size7,.katex .sizing.reset-size10.size7{font-size:.5785920926em}.katex .fontsize-ensurer.reset-size10.size8,.katex .sizing.reset-size10.size8{font-size:.6943105111em}.katex .fontsize-ensurer.reset-size10.size9,.katex .sizing.reset-size10.size9{font-size:.8331726133em}.katex .fontsize-ensurer.reset-size10.size10,.katex .sizing.reset-size10.size10{font-size:1em}.katex .fontsize-ensurer.reset-size10.size11,.katex .sizing.reset-size10.size11{font-size:1.1996142719em}.katex .fontsize-ensurer.reset-size11.size1,.katex .sizing.reset-size11.size1{font-size:.2009646302em}.katex .fontsize-ensurer.reset-size11.size2,.katex .sizing.reset-size11.size2{font-size:.2411575563em}.katex .fontsize-ensurer.reset-size11.size3,.katex .sizing.reset-size11.size3{font-size:.2813504823em}.katex .fontsize-ensurer.reset-size11.size4,.katex .sizing.reset-size11.size4{font-size:.3215434084em}.katex .fontsize-ensurer.reset-size11.size5,.katex .sizing.reset-size11.size5{font-size:.3617363344em}.katex .fontsize-ensurer.reset-size11.size6,.katex .sizing.reset-size11.size6{font-size:.4019292605em}.katex .fontsize-ensurer.reset-size11.size7,.katex .sizing.reset-size11.size7{font-size:.4823151125em}.katex .fontsize-ensurer.reset-size11.size8,.katex .sizing.reset-size11.size8{font-size:.578778135em}.katex .fontsize-ensurer.reset-size11.size9,.katex .sizing.reset-size11.size9{font-size:.6945337621em}.katex .fontsize-ensurer.reset-size11.size10,.katex .sizing.reset-size11.size10{font-size:.8336012862em}.katex .fontsize-ensurer.reset-size11.size11,.katex .sizing.reset-size11.size11{font-size:1em}.katex .delimsizing.size1{font-family:KaTeX_Size1}.katex .delimsizing.size2{font-family:KaTeX_Size2}.katex .delimsizing.size3{font-family:KaTeX_Size3}.katex .delimsizing.size4{font-family:KaTeX_Size4}.katex .delimsizing.mult .delim-size1>span{font-family:KaTeX_Size1}.katex .delimsizing.mult .delim-size4>span{font-family:KaTeX_Size4}.katex .nulldelimiter{display:inline-block;width:.12em}.katex .delimcenter,.katex .op-symbol{position:relative}.katex .op-symbol.small-op{font-family:KaTeX_Size1}.katex .op-symbol.large-op{font-family:KaTeX_Size2}.katex .accent>.vlist-t,.katex .op-limits>.vlist-t{text-align:center}.katex .accent .accent-body{position:relative}.katex .accent .accent-body:not(.accent-full){width:0}.katex .overlay{display:block}.katex .mtable .vertical-separator{display:inline-block;min-width:1px}.katex .mtable .arraycolsep{display:inline-block}.katex .mtable .col-align-c>.vlist-t{text-align:center}.katex .mtable .col-align-l>.vlist-t{text-align:left}.katex .mtable .col-align-r>.vlist-t{text-align:right}.katex .svg-align{text-align:left}.katex svg{fill:currentColor;stroke:currentColor;fill-rule:nonzero;fill-opacity:1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;display:block;height:inherit;position:absolute;width:100%}.katex svg path{stroke:none}.katex img{border-style:none;max-height:none;max-width:none;min-height:0;min-width:0}.katex .stretchy{display:block;overflow:hidden;position:relative;width:100%}.katex .stretchy:after,.katex .stretchy:before{content:""}.katex .hide-tail{overflow:hidden;position:relative;width:100%}.katex .halfarrow-left{left:0;overflow:hidden;position:absolute;width:50.2%}.katex .halfarrow-right{overflow:hidden;position:absolute;right:0;width:50.2%}.katex .brace-left{left:0;overflow:hidden;position:absolute;width:25.1%}.katex .brace-center{left:25%;overflow:hidden;position:absolute;width:50%}.katex .brace-right{overflow:hidden;position:absolute;right:0;width:25.1%}.katex .x-arrow-pad{padding:0 .5em}.katex .cd-arrow-pad{padding:0 .55556em 0 .27778em}.katex .mover,.katex .munder,.katex .x-arrow{text-align:center}.katex .boxpad{padding:0 .3em}.katex .fbox,.katex .fcolorbox{border:.04em solid;box-sizing:border-box}.katex .cancel-pad{padding:0 .2em}.katex .cancel-lap{margin-left:-.2em;margin-right:-.2em}.katex .sout{border-bottom-style:solid;border-bottom-width:.08em}.katex .angl{border-right:.049em solid;border-top:.049em solid;box-sizing:border-box;margin-right:.03889em}.katex .anglpad{padding:0 .03889em}.katex .eqn-num:before{content:"(" counter(katexEqnNo) ")";counter-increment:katexEqnNo}.katex .mml-eqn-num:before{content:"(" counter(mmlEqnNo) ")";counter-increment:mmlEqnNo}.katex .mtr-glue{width:50%}.katex .cd-vert-arrow{display:inline-block;position:relative}.katex .cd-label-left{display:inline-block;position:absolute;right:calc(50% + .3em);text-align:left}.katex .cd-label-right{display:inline-block;left:calc(50% + .3em);position:absolute;text-align:right}.katex-display{display:block;margin:1em 0;text-align:center}.katex-display>.katex{display:block;text-align:center;white-space:nowrap}.katex-display>.katex>.katex-html{display:block;position:relative}.katex-display>.katex>.katex-html>.tag{position:absolute;right:0}.katex-display.leqno>.katex>.katex-html>.tag{left:0;right:auto}.katex-display.fleqn>.katex{padding-left:2em;text-align:left}body{counter-reset:katexEqnNo mmlEqnNo}
+
+/* ch.2 summary */
+.chain{margin:0 0 18px;padding:12px 14px;background:var(--ko-soft);border-radius:8px;color:var(--ink);font-size:14.5px;line-height:1.9}
+.chain i{font-style:normal;color:var(--ko);font-weight:700;padding:0 2px}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.flow li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.flow li:last-child{border-bottom:0}
+.flow p{margin:0}.flow .ft{font-weight:600;margin-bottom:2px}
+.fs{font-family:var(--font-mono);font-size:12.5px;color:var(--ko);padding-top:3px}
+.deck[data-deck="sm"] .card,.deck[data-deck="I"] .card{margin-bottom:20px}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:var(--ink-2);font-size:14px}
+.qa details{border-bottom:1px solid var(--rule);padding:12px 0}
+.qa details>summary{cursor:pointer;font-weight:500;line-height:1.6}
+.qa details>summary b{color:var(--ko);font-family:var(--font-mono);font-size:13px;margin-right:4px}
+.qa .ans{margin-top:10px;padding:10px 14px;background:var(--note-bg);border:1px solid var(--note-rule);border-radius:8px}
+.qa .ans p{margin:6px 0;color:var(--ink);font-size:14.5px}
+.deck[data-deck="J"] .card{margin-bottom:20px}
+svg.sv{display:block;width:100%;max-width:560px;height:auto;margin:8px 0;color:var(--ink)}
+.sv{fill:none;stroke:currentColor;stroke-width:1.6;font-family:var(--font-ui);font-size:12px}
+.sv text{fill:currentColor;stroke:none;font-size:12.5px}
+.sv .a{stroke:var(--ko)}.sv line.k,.sv path.k{stroke:var(--ko)}.sv text.k{fill:var(--ko)}
+.sv .m{stroke:var(--muted);stroke-width:1.2}.sv text.mu{fill:var(--muted)}
+.sv .d{stroke-dasharray:6 4}.sv .dd{stroke-dasharray:2 3}
+
+.qz-hint{color:var(--ink-2);font-size:14px;margin:4px 0 12px}
+.qz-row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.qz-row select{font:14px var(--font-ui);color:var(--ink);background:var(--surface);border:1px solid var(--rule-strong);border-radius:8px;padding:6px 8px}
+.qz-go{background:var(--ko)!important;color:#fff!important;border-color:var(--ko)!important}
+.qz-go:disabled{opacity:.5;cursor:default}
+.qz-msg{color:var(--gap);font-size:13px;margin:8px 0 0;min-height:1em}
+.qz-prog{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:13.5px;color:var(--ink-2);margin-bottom:8px}
+.qz-score{font-family:var(--font-mono);font-size:12.5px;color:var(--muted)}
+.qz-log{display:flex;flex-direction:column;gap:2px}
+.qz-b{padding:10px 14px;border-radius:12px;margin:6px 0;font-size:14.5px;line-height:1.65;min-width:0;overflow-wrap:anywhere}
+.qz-q{background:var(--note-bg);border:1px solid var(--note-rule);font-weight:500}
+.qz-u{background:var(--ko-soft);align-self:flex-end;max-width:92%;white-space:pre-wrap}
+.qz-a{background:var(--surface);border:1px solid var(--rule);white-space:pre-wrap}
+.qz-lbl{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.qz-vd{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px;margin-bottom:6px}
+.qz-vd.ok{color:var(--tip);background:var(--tip-bg)}
+.qz-vd.part{color:var(--amber);background:var(--amber-bg)}
+.qz-vd.no{color:var(--gap);background:var(--gap-bg)}
+.qz-in{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.qz-in textarea{font:14.5px/1.6 var(--font-ui);color:var(--ink);background:var(--surface);border:1px solid var(--rule-strong);border-radius:10px;padding:10px 12px;resize:vertical;width:100%;box-sizing:border-box}
+.qz-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.qz-btns .qz-next{margin-left:auto}
+.qz-fname{font-size:12.5px;color:var(--muted)}
+.qz-file{cursor:pointer}
+.wn-item{border-bottom:1px solid var(--rule);padding:14px 0}
+.wn-item:last-child{border-bottom:0}
+.wn-item .wn-q{font-weight:500;margin-bottom:6px}
+.wn-item .wn-meta{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.wn-item pre{font:inherit;font-size:14px;white-space:pre-wrap;background:var(--note-bg);border:1px solid var(--note-rule);border-radius:8px;padding:8px 12px;margin:4px 0 8px;overflow-wrap:anywhere}
+.wn-btns{display:flex;flex-wrap:wrap;gap:8px}
+
+.deck[data-deck="sm"] .card h3,.deck[data-deck="I"] .card h3{font-size:16px;margin:0 0 12px;font-weight:600}
+.hs{margin:44px 0 0;display:flex;flex-direction:column;gap:12px}
+.hs .sec-h{border-bottom:2px solid var(--ko);padding-bottom:6px;display:flex;flex-direction:column;gap:2px}
+.hs .sec-h .tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--ko);font-weight:700}
+.hs .sec-h h3{margin:0;font-size:20px;font-weight:700}
+.hs .lead{margin:0;color:var(--ink-2);font-size:14.5px}
+.eq{background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.eq.key{border-left:4px solid var(--ko)}
+.eq .name{font-size:12.5px;color:var(--muted);font-weight:600}
+.eq .f{font-family:var(--font-en);font-size:18px;overflow-x:auto;padding-block:4px;line-height:2}
+.eq .c{font-size:14px;color:var(--ink-2);line-height:1.65}
+.eq .c b{color:var(--ink)}
+.extra{display:inline-block;font-size:11px;padding:0 6px;border-radius:4px;background:var(--amber-bg);color:var(--amber);font-weight:700;margin-left:6px;vertical-align:middle;font-family:var(--font-ui)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.35}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .25em}
+.fr>span:last-child{padding:0 .25em}
+.sq{display:inline-flex;align-items:flex-end;vertical-align:middle;white-space:nowrap}.sq .rd{font-size:1.25em;line-height:1;align-self:flex-end;margin-right:-.05em}.sq .ov{border-top:1px solid currentColor;padding:.05em .25em 0;display:inline-block;line-height:1.45}
+@media (max-width:520px){.flow li{grid-template-columns:minmax(0,1fr);gap:2px}.eq .f{font-size:16px}}
+
+.eq .f{font-size:16.5px}.eq .f .katex{font-size:1.05em}.hs{scroll-margin-top:80px}
+.eq .f .katex-display{margin:.3em 0}
+.tbl-wrap td.n{white-space:normal}
+.eq pre{margin:4px 0;padding:10px 12px;background:var(--note-bg);border:1px solid var(--note-rule);border-radius:8px;overflow-x:auto;font:13px/1.5 var(--font-mono)}
+.eq code,.hs td code,.hs th code,.card code{font-family:var(--font-mono);font-size:.88em;background:var(--note-bg);border:1px solid var(--note-rule);border-radius:4px;padding:0 4px}
+.eq pre code{background:none;border:0;padding:0}
+.eq code,.eq pre,.hs td code,.hs th code,.card code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+.eq .tbl-wrap{margin-top:4px}
+.eq .tbl-wrap td,.eq .tbl-wrap th{white-space:normal}
+
+
+:root{
+  --ground:#F3F5F9;
+  --surface:#FFFFFF;
+  --ink:#141B2B;
+  --ink-2:#3B4458;
+  --muted:#667085;
+  --rule:#DDE3EC;
+  --rule-strong:#C5CEDB;
+  --ko:#1F55B0;
+  --ko-soft:#E8EFFB;
+  --note-bg:#F5F6FB;
+  --note-rule:#D6DBEA;
+  --amber:#8F5A00;
+  --amber-bg:#FFF3D9;
+  --amber-rule:#F0D594;
+  --tip:#2F6B4F;
+  --tip-bg:#E9F4EE;
+  --tip-rule:#BFDCCB;
+  --gap:#8A4E7C;
+  --gap-bg:#F8EFF6;
+  --slide-shadow:0 1px 2px rgba(20,27,43,.06),0 8px 24px -12px rgba(20,27,43,.18);
+  --font-ui:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --font-en:"Source Serif 4","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --bar-h:56px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0E131B;--surface:#151C27;--ink:#E3E8F0;--ink-2:#BAC3D1;--muted:#8793A6;--rule:#253043;--rule-strong:#34415A;
+    --ko:#86AEF2;--ko-soft:#1A2640;--note-bg:#171E2B;--note-rule:#2A3448;
+    --amber:#EBBE6A;--amber-bg:#2A2316;--amber-rule:#5A4722;--tip:#8FCCAB;--tip-bg:#15261E;--tip-rule:#2C4A3A;
+    --gap:#D6A2C8;--gap-bg:#261B25;--slide-shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0E131B;--surface:#151C27;--ink:#E3E8F0;--ink-2:#BAC3D1;--muted:#8793A6;--rule:#253043;--rule-strong:#34415A;
+  --ko:#86AEF2;--ko-soft:#1A2640;--note-bg:#171E2B;--note-rule:#2A3448;
+  --amber:#EBBE6A;--amber-bg:#2A2316;--amber-rule:#5A4722;--tip:#8FCCAB;--tip-bg:#15261E;--tip-rule:#2C4A3A;
+  --gap:#D6A2C8;--gap-bg:#261B25;--slide-shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -14px rgba(0,0,0,.7);
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Malgun Gothic",sans-serif}
-main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
-h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:38px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}h3{font-size:16px;margin:20px 0 6px}
-p{margin:8px 0}.mut{color:var(--mut)}a{color:var(--acc)}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-nav a{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;text-decoration:none}
-.warn{background:var(--warn);border-left:4px solid var(--warnline);padding:10px 14px;border-radius:4px;margin:12px 0}
-.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
-code{font-family:Consolas,monospace;font-size:.92em}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar-h) + var(--tabs-h) + env(safe-area-inset-top,0px) + 12px)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{background:var(--ground);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+sub,sup{line-height:0;font-size:.72em}
+b{font-weight:600}
+:focus-visible{outline:2px solid var(--ko);outline-offset:2px;border-radius:4px}
+
+/* masthead */
+.mast{padding-inline:clamp(16px,4vw,48px);padding-block:40px 28px;border-bottom:1px solid var(--rule);background:var(--surface)}
+.mast-in{max-width:1440px;margin:0 auto;display:grid;gap:28px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end}
+.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+.mast h1{font-size:clamp(28px,3.4vw,40px);line-height:1.2;margin:0 0 12px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.mast h1 em{font-style:normal;color:var(--ko)}
+.mast .lede{margin:0;color:var(--ink-2);max-width:60ch}
+.legend{display:grid;gap:8px;font-size:13.5px;margin:0;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:baseline}
+.legend .sw{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;justify-self:start;white-space:nowrap}
+.sw.en{font-family:var(--font-en);font-weight:400;font-size:14px;color:var(--ink);background:none;padding-left:0}
+.sw.ko{color:var(--ko);background:var(--ko-soft)}
+.sw.note{color:var(--ink-2);background:var(--note-bg);border:1px solid var(--note-rule)}
+.sw.prof{color:var(--amber);background:var(--amber-bg)}
+.sw.tip{color:var(--tip);background:var(--tip-bg)}
+.sw.gap{color:var(--gap);background:var(--gap-bg)}
+.legend span:last-child{color:var(--muted)}
+
+/* toolbar */
+.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tabs-h));z-index:20;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:saturate(1.2) blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.bar-in{max-width:1440px;margin:0 auto;padding-inline:clamp(16px,4vw,48px);min-height:var(--bar-h);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:8px}
+.grp{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.grp-lbl{font-size:12px;color:var(--muted);margin-right:4px}
+.tg{appearance:none;border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink-2);font:500 13px/1 var(--font-ui);padding:7px 11px;border-radius:999px;cursor:pointer}
+.tg[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tg:hover{border-color:var(--ink-2)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px}
+.search input{font:14px var(--font-ui);color:var(--ink);background:var(--surface);border:1px solid var(--rule-strong);border-radius:8px;padding:7px 10px;width:min(240px,60vw)}
+.search small{font-family:var(--font-mono);font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* layout */
+.layout{max-width:1440px;margin:0 auto;padding-inline:clamp(16px,4vw,48px);display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;padding-block:32px 80px}
+.toc{position:sticky;top:calc(var(--bar-h) + var(--tabs-h) + env(safe-area-inset-top,0px) + 20px);align-self:start;max-height:calc(100vh - var(--bar-h) - var(--tabs-h) - 40px);overflow:auto;font-size:13px;padding-right:6px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc > ol > li + li{margin-top:14px}
+.toc summary{cursor:pointer;font-weight:600;color:var(--ink);padding:4px 0;list-style:none;display:flex;gap:8px;align-items:baseline}
+.toc summary::-webkit-details-marker{display:none}
+.t-chn{font-family:var(--font-mono);font-size:12px;color:var(--ko);font-weight:500;min-width:52px}
+.toc details ol{border-left:1px solid var(--rule);margin-left:4px;padding-left:10px;margin-top:4px}
+.toc details a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--ink-2);padding:3px 0;line-height:1.35}
+.toc details a:hover{color:var(--ink)}
+.toc a.on{color:var(--ko);font-weight:600}
+.t-id{font-family:var(--font-mono);font-size:11px;color:var(--muted);min-width:18px}
+.t-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-dot{width:6px;height:6px;border-radius:50%;flex:none;align-self:center}
+.t-dot.imp{background:var(--amber)}
+.t-dot.prob{background:var(--tip)}
+.toc .t-extra{margin-top:18px;padding-top:12px;border-top:1px solid var(--rule)}
+.toc .t-extra a{display:block;text-decoration:none;color:var(--ink-2);padding:3px 0}
+
+/* intro */
+.intro{display:grid;gap:20px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-bottom:56px}
+.card{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:20px 22px}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:12px}
+td:first-child{white-space:nowrap}
+td.n{font-family:var(--font-mono);font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.missing td{color:var(--gap)}
+.card ul{margin:0;padding-left:18px}
+.card li+li{margin-top:6px}
+.card p{margin:0 0 8px;color:var(--ink-2)}
+
+/* chapter */
+.chapter{margin-bottom:72px}
+.ch-head{padding-bottom:18px;margin-bottom:28px;border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin:0 0 6px;letter-spacing:.03em}
+.ch-head h2{font-size:clamp(24px,2.6vw,32px);line-height:1.25;margin:0 0 8px;letter-spacing:-.015em;text-wrap:balance}
+.ch-num{font-family:var(--font-mono);font-weight:500;color:var(--ko);font-size:.8em;margin-right:6px}
+.ch-blurb{margin:0;color:var(--ink-2);max-width:72ch}
+
+/* slide */
+.slide{padding-block:28px 34px;border-bottom:1px solid var(--rule)}
+.slide:last-child{border-bottom:0}
+.s-head{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:6px;align-items:baseline;margin-bottom:16px}
+.s-id{font-family:var(--font-mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.s-head h3{margin:0;font-size:19px;line-height:1.35;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.s-meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.sess,.tag{font-size:11.5px;line-height:1;padding:5px 8px;border-radius:4px;white-space:nowrap}
+.sess{font-family:var(--font-mono);color:var(--ink-2);background:var(--note-bg);border:1px solid var(--note-rule)}
+.sess.gap{color:var(--gap);background:var(--gap-bg);border-color:transparent;font-family:var(--font-ui);font-weight:600}
+.tag{font-weight:600}
+.tag.imp{color:var(--amber);background:var(--amber-bg)}
+.tag.prob{color:var(--tip);background:var(--tip-bg)}
+.tag.ref{color:var(--muted);background:transparent;border:1px solid var(--rule-strong)}
+.tag.plain{color:var(--muted);background:var(--note-bg)}
+
+.s-body{display:grid;grid-template-columns:minmax(0,var(--figw,51%)) minmax(0,1fr);gap:28px;align-items:start}
+.s-fig{margin:0;position:sticky;top:calc(var(--bar-h) + var(--tabs-h) + env(safe-area-inset-top,0px) + 16px)}
+.zoom{display:block;width:100%;padding:0;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:#fff;cursor:zoom-in;box-shadow:var(--slide-shadow)}
+.zoom img{display:block;width:100%;height:auto;max-width:100%}
+
+.bi{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bi li{display:grid;gap:2px}
+.en{margin:0;font-family:var(--font-en);font-size:15.5px;line-height:1.55;color:var(--ink)}
+.ko{margin:0;color:var(--ko);font-size:14.5px;line-height:1.6}
+.kr{margin:0;color:var(--ink);font-size:14.5px}
+.orig .kr::before{content:"원문";font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--rule-strong);border-radius:3px;padding:0 4px;margin-right:7px;position:relative;top:-1px}
+
+.lbl{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--ink-2);display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.lbl span{font-family:var(--font-mono);font-weight:400;color:var(--muted);font-size:11.5px}
+.notes,.supp{margin-top:22px;padding:14px 16px;border-radius:8px}
+.notes{background:var(--note-bg);border:1px solid var(--note-rule)}
+.supp{background:var(--gap-bg);border:1px dashed var(--gap)}
+.supp .lbl{color:var(--gap)}
+.notes ul,.supp ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.notes li,.supp li{font-size:14.5px;color:var(--ink);padding-left:2px}
+.notes li::marker,.supp li::marker{color:var(--muted)}
+.pts{margin-top:14px;display:grid;gap:8px}
+.pt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;padding:10px 14px;border-radius:8px;font-size:14.5px}
+.pt p{margin:0}
+.pt-lbl{font-size:11.5px;font-weight:700;white-space:nowrap}
+.pt.prof{background:var(--amber-bg);border:1px solid var(--amber-rule)}
+.pt.prof .pt-lbl{color:var(--amber)}
+.pt.tip{background:var(--tip-bg);border:1px solid var(--tip-rule)}
+.pt.tip .pt-lbl{color:var(--tip)}
+
+/* toggles */
+body.no-img .s-fig{display:none}
+body.no-img .s-body{grid-template-columns:minmax(0,1fr)}
+body.no-en .en{display:none}
+body.no-ko .ko{display:none}
+body.no-notes .notes,body.no-notes .supp{display:none}
+body.f-imp .slide[data-imp="0"]{display:none}
+body.f-prob .slide[data-prob="0"]{display:none}
+.slide.miss{display:none!important}
+
+/* review */
+.review .ch-head{border-bottom-color:var(--amber)}
+.rv{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.rv li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.r-id{font-family:var(--font-mono);font-size:12.5px;color:var(--ko);text-decoration:none;padding-top:2px}
+.r-id:hover{text-decoration:underline}
+.rv p{margin:0}
+.r-title{font-size:12.5px;color:var(--muted);margin-bottom:2px!important}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1600px);width:100%}
+dialog.lb::backdrop{background:rgba(8,12,20,.82)}
+dialog.lb img{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+dialog.lb button{position:absolute;top:-44px;right:0;font:600 13px var(--font-ui);color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 14px;cursor:pointer}
+
+.foot{color:var(--muted);font-size:13px;padding-top:24px}
+
+@media (max-width:1180px){
+  .s-body{grid-template-columns:minmax(0,1fr)}
+  .s-fig{position:static;max-width:720px}
+}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{position:static;max-height:none;margin-bottom:28px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+  .toc details:not([open]) ol{display:none}
+  .mast-in,.intro{grid-template-columns:minmax(0,1fr)}
+  .search{margin-left:0;width:100%}
+  .search input{flex:1;width:auto}
+}
+@media (max-width:520px){
+  body{font-size:14.5px}
+  .s-head{grid-template-columns:minmax(0,1fr)}
+  .s-meta{grid-column:1}
+  .legend li{grid-template-columns:1fr}
+  .rv li{grid-template-columns:minmax(0,1fr);gap:4px}
+  .pt{grid-template-columns:minmax(0,1fr);gap:2px}
+  .bar-in{gap:6px 10px}
+  .grp-lbl{display:none}
+}
+@media print{
+  .bar,.toc{display:none}
+  .layout{grid-template-columns:1fr}
+  .s-fig{position:static}
+  .slide{break-inside:avoid-page}
+}
+
+.s-body.nofig{grid-template-columns:minmax(0,1fr)}
+.s-text,.bi li,.en,.ko,.notes li,.supp li,.pt p{min-width:0}.bi li{grid-template-columns:minmax(0,1fr)}
+.katex-display{overflow-x:auto;overflow-y:hidden;margin:.4em 0;padding:2px 0}
+.en pre{font-family:var(--font-mono);font-size:12.5px;line-height:1.5;background:var(--note-bg);border:1px solid var(--note-rule);border-radius:6px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.qa details{border-bottom:1px solid var(--rule);padding:12px 0}.qa summary{cursor:pointer;font-weight:600}.qa p{margin:8px 0 0;color:var(--ink-2)}
+.pt.memo{background:var(--ko-soft);border:1px solid var(--rule)}.pt.memo .pt-lbl{color:var(--ko)}
+.sw.memo{color:var(--ko);background:var(--ko-soft)}
+/* deck tabs */
+.tabs{max-width:1440px;margin:0 auto;padding-inline:clamp(16px,4vw,48px);display:flex;flex-wrap:wrap;gap:6px 6px;padding-block:10px 0;border-bottom:1px solid var(--rule)}
+.tab{appearance:none;border:1px solid var(--rule);border-bottom:0;background:var(--note-bg);color:var(--ink-2);font:500 13px/1.2 var(--font-ui);padding:9px 14px;border-radius:8px 8px 0 0;cursor:pointer;white-space:nowrap}
+.tab .tn{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-right:6px}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;border-color:var(--rule-strong)}
+.tab[aria-selected="true"] .tn{color:var(--ko)}
+.tab .rec{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--amber);margin-left:6px;vertical-align:middle}
+.deck[hidden],.toc-deck[hidden]{display:none!important}
+.home-list a{color:var(--ko);text-decoration:none;font-weight:600}
+/* resizable slide column */
+.s-fig .grip{position:absolute;top:0;right:-20px;width:12px;height:100%;cursor:col-resize;display:flex;justify-content:center;touch-action:none}
+.s-fig .grip::after{content:"";width:3px;height:100%;border-radius:2px;background:var(--rule-strong);opacity:0;transition:opacity .15s}
+.s-fig:hover .grip::after,.grip.drag::after{opacity:1}
+.grip.drag::after{background:var(--ko)}
+body.resizing{cursor:col-resize;user-select:none}
+@media (max-width:1180px){.s-fig .grip{display:none}}
+/* resizable toc */
+.layout{grid-template-columns:var(--tocw,250px) 12px minmax(0,1fr);gap:0 14px}
+.toc{min-width:0}
+.toc summary .t-chn{min-width:0;flex:none}.toc summary .t-sum{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layout.toc-off .toc{visibility:hidden}
+.toc-grip{position:sticky;top:calc(var(--bar-h) + var(--tabs-h) + env(safe-area-inset-top,0px) + 20px);align-self:start;height:calc(100vh - var(--bar-h) - var(--tabs-h) - 40px);cursor:col-resize;display:flex;justify-content:center;touch-action:none}
+.toc-grip::after{content:"";width:3px;height:100%;border-radius:2px;background:var(--rule);transition:background .15s}
+.toc-grip:hover::after,.toc-grip.drag::after{background:var(--ko)}
+.layout.home{grid-template-columns:minmax(0,1fr)}
+.layout.home .toc-grip{display:none}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.toc-grip{display:none}.layout.toc-off .toc{visibility:visible}}
+.deck[data-deck="tst"] .card,.deck[data-deck="q24"] .card,.deck[data-deck="q25"] .card,.deck[data-deck="qan"] .card{margin-bottom:20px}.deck[data-deck="q24"] .card h3,.deck[data-deck="q25"] .card h3,.deck[data-deck="qan"] .card h3{font-size:16px;margin:0 0 12px;font-weight:600}.deck[data-deck="q24"] .card ul,.deck[data-deck="q25"] .card ul,.deck[data-deck="qan"] .card ul,.deck[data-deck="qan"] .card ol{margin:0;padding-left:20px}.deck[data-deck="q24"] .card li+li,.deck[data-deck="q25"] .card li+li,.deck[data-deck="qan"] .card li+li{margin-top:6px}.deck[data-deck="qan"] .card p{margin:0 0 10px}.qa summary .en{display:block;font-family:var(--font-en);font-size:15.5px;font-weight:500;line-height:1.5;margin-top:2px}.qa summary .ko{display:block;font-size:14px;font-weight:400;margin-top:2px}.hs .lead .en{font-size:14.5px}.hs .lead .ko{margin-top:4px}.deck[data-deck="tst"] .card ul,.deck[data-deck="tst"] .card ol{margin:0;padding-left:20px}.deck[data-deck="tst"] .card li+li{margin-top:6px}
+
+/* grouped tabs */
+:root{--tabs-h:96px}
+.tabs{display:block;padding-block:10px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:21;background:var(--surface);min-height:var(--tabs-h);box-sizing:border-box}
+.grp-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.gb{appearance:none;border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink-2);font:600 13px/1 var(--font-ui);padding:8px 16px;border-radius:999px;cursor:pointer}
+.gb:hover{border-color:var(--ink-2)}
+.gb[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tab-row{display:flex;flex-wrap:wrap;gap:6px}
+.tabs:has(.tab-row[hidden]){padding-bottom:10px}
+.ask{position:fixed;right:16px;bottom:16px;z-index:40;font-family:var(--font-ui);max-width:min(360px,calc(100vw - 32px))}
+.ask-fab{appearance:none;border:none;border-radius:999px;background:var(--ko);color:#fff;font:600 14px/1 var(--font-ui);padding:13px 18px;cursor:pointer;box-shadow:var(--slide-shadow);display:flex;align-items:center;gap:8px}
+.ask-fab:hover{filter:brightness(1.08)}
+.ask-card{display:none;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:14px;box-shadow:var(--slide-shadow);width:min(360px,calc(100vw - 32px));max-height:min(70vh,560px)}
+.ask[data-open="1"] .ask-card{display:flex}
+.ask[data-open="1"] .ask-fab{display:none}
+.ask-head{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.ask-head b{font-size:13px;color:var(--muted);font-weight:600}
+.ask-slide{font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.35;margin-top:2px}
+.ask-close{appearance:none;border:none;background:none;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 4px;flex:none}
+.ask-close:hover{color:var(--ink)}
+.ask-reset{appearance:none;border:none;background:none;color:var(--muted);cursor:pointer;font-size:11.5px;padding:4px;flex:none;text-decoration:underline}
+.ask-reset:hover{color:var(--ink)}
+.ask textarea{font:14px/1.5 var(--font-ui);color:var(--ink);background:var(--ground);border:1px solid var(--rule-strong);border-radius:8px;padding:9px 10px;resize:vertical;min-height:54px}
+.ask-row{display:flex;gap:8px}
+.ask-ask{appearance:none;border:none;border-radius:8px;background:var(--ko);color:#fff;font:600 13.5px/1 var(--font-ui);padding:10px 14px;cursor:pointer;flex:none}
+.ask-ask:disabled{opacity:.55;cursor:default}
+.ask-stop{appearance:none;border:1px solid var(--rule-strong);background:var(--surface);color:var(--ink-2);font:500 13px/1 var(--font-ui);padding:10px 12px;border-radius:8px;cursor:pointer;display:none}
+.ask[data-busy="1"] .ask-stop{display:block}
+.ask-out{flex:1 1 auto;min-height:60px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.ask-out:empty{display:none}
+.ask-msg{max-width:88%;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.ask-msg.user{align-self:flex-end;background:var(--ko);color:#fff;border-bottom-right-radius:2px}
+.ask-msg.assistant{align-self:flex-start;background:var(--ground);color:var(--ink);border:1px solid var(--rule);border-bottom-left-radius:2px}
+.ask-note{font-size:12px;color:var(--muted)}
+.ask-note.err{color:var(--amber)}
+.deck[data-deck="qc"] .card{margin-bottom:20px}.deck[data-deck="qc"] .hs{margin-top:36px}
+
+.intro>div>.card+.card{margin-top:20px}
+.chapter>.card{margin-bottom:20px;scroll-margin-top:calc(var(--tabs-h) + var(--bar-h) + 12px)}
+.card h3{font-size:16px;margin:0 0 12px;font-weight:600}
+.sw.cmdsw{background:#10151f;color:#e6edf7;font-family:var(--font-mono)}
 .cmd{position:relative;margin:8px 0}
-pre{background:var(--code);color:var(--codefg);padding:12px 14px;border-radius:8px;overflow-x:auto;margin:0;font:13px/1.55 Consolas,monospace}
-button{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border:0;border-radius:5px;background:#3a4556;color:#fff;cursor:pointer}
-.t{font-weight:700;margin:14px 0 2px}
+.cmd pre{background:#10151f;color:#e6edf7;padding:12px 64px 12px 14px;border-radius:8px;overflow-x:auto;margin:0;font:13px/1.6 var(--font-mono);font-variant-ligatures:none}
+.cmd button{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border:0;border-radius:5px;background:#3a4556;color:#fff;cursor:pointer}
+.card code{font-family:var(--font-mono);font-size:.88em;background:var(--note-bg);border:1px solid var(--note-rule);border-radius:4px;padding:0 4px}
+.card .cmd code{background:none;border:0}
+.warn{background:var(--gap-bg);border-left:4px solid var(--gap);border-radius:4px;padding:10px 14px;margin:0 0 10px;font-size:14px}
+.tbl-wrap,.card .wrap{overflow-x:auto}
+.steps{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;padding:0!important;margin:0 0 12px!important;counter-reset:s}
+.steps li{counter-increment:s;position:relative;border:1px solid var(--rule-strong);border-radius:8px;padding:8px 14px;margin:0!important}
+.steps li::before{content:counter(s);font:600 12px var(--font-mono);color:var(--ko);margin-right:8px}
+.steps li+li::after{content:"→";position:absolute;left:-19px;top:8px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{font:500 13px var(--font-mono);border-radius:6px;padding:5px 10px;background:var(--note-bg);border:1px solid var(--note-rule)}
+.chip.out{background:var(--tip-bg);border-color:var(--tip-rule);color:var(--tip)}
+.chip.sensor{background:var(--ko-soft);color:var(--ko);border-color:transparent}
+.root{display:inline-block;font:600 14px var(--font-mono);background:var(--ink);color:var(--surface);border-radius:6px;padding:4px 14px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;align-items:start}
+.col{--c:var(--muted);--b:var(--note-bg);border-top:4px solid var(--c);background:var(--b);border-radius:8px;padding:10px}
+.col.see{--c:var(--ko);--b:var(--ko-soft)}.col.judge{--c:var(--amber);--b:var(--amber-bg)}.col.out{--c:var(--tip);--b:var(--tip-bg)}
+.col .hd{font-weight:700;color:var(--c);margin-bottom:8px}.col .hd small{display:block;font-weight:400;color:var(--muted)}
+.col .it{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:6px 9px;margin-top:6px}
+.col .it b{display:block;font:600 12.5px var(--font-mono)}.col .it span{font-size:12.5px;color:var(--ink-2)}
+.dia{overflow-x:auto}.dia svg{display:block;width:100%;min-width:760px;height:auto;font-family:var(--font-ui)}
+.dia text{font-size:12px;fill:var(--ink)}
+.dia .col{font-weight:700;fill:var(--muted);border:0;background:none;padding:0}
+.nd rect{fill:var(--note-bg);stroke:var(--rule-strong);stroke-width:1.5}
+.nd .n{text-anchor:middle;font:600 13px var(--font-mono)}.nd .s{text-anchor:middle;font-size:11.5px;fill:var(--muted)}
+.nd.see rect{fill:var(--ko-soft);stroke:var(--ko)}.nd.judge rect{fill:var(--amber-bg);stroke:var(--amber)}.nd.out rect{fill:var(--tip-bg);stroke:var(--tip)}
+.nd.off{opacity:.25}.ar path{fill:none;stroke:var(--muted);stroke-width:1.5}.ar.off{opacity:.2}
+.dia .ar text{font:11.5px var(--font-mono);fill:var(--ko)}
+.search small{margin-left:8px}
 </style>
 </head>
 <body>
-<main>
-<h1>S1 캠프 실행 가이드</h1>
-<p class="mut">실차용 수정판 r32 + 학습 조향 추가분 n1 기준 · 2026-12-19 작성</p>
-<div class="warn"><b>어디까지 확인했나.</b> 빌드와 <code>lane_trace</code>·<code>obs_evade</code>·<code>decision_auto</code>·<code>cmd_mux</code>·<code>mission_manager</code>·<code>steer_net</code> 실행은 PC의 ROS 2 시뮬레이션에서 확인했습니다. <b>실차, 카메라, 라이다, 조이스틱, <code>sign_detect</code>, launch 한 번에 켜기는 확인하지 않았습니다.</b> 그 부분의 명령은 코드와 문서를 읽고 적은 것입니다.</div>
-<nav><a href="#env">환경</a><a href="#open">코드 열기</a><a href="#tree">구조</a><a href="#install">설치</a><a href="#check">장치 확인</a><a href="#run">실행</a><a href="#stop">정지</a><a href="#fix">문제 해결</a><a href="#model">모델 비교</a></nav>
-
-<h2 id="env">1. 어떤 환경에서 실행하나</h2>
-<div class="wrap"><table>
+<header class="mast"><div class="mast-in"><div>
+<p class="kicker">FMTC S1 자율주행 캠프 · 2026-12-21~23 · 실차용 수정판 r32 + 학습 조향 n1</p>
+<h1>S1 캠프 실행 가이드<br><em>환경 → 설치 → 장치 확인 → 실행 → 정지</em></h1>
+<p class="lede">코드를 어디서 열고, 무엇이 무엇에 연결되고, 터미널에 무엇을 치는지 순서대로 정리했습니다. 구조는 그림으로, 검은 상자는 그대로 복사해 치는 명령입니다.</p></div>
+<ul class="legend">
+<li><span class="sw cmdsw">명령</span><span>복사해서 터미널에 입력</span></li>
+<li><span class="sw ko">인지</span><span>카메라·라이다를 보는 노드</span></li>
+<li><span class="sw prof">판단</span><span>어느 명령을 따를지</span></li>
+<li><span class="sw tip">전달</span><span>아두이노까지 보내기</span></li>
+<li><span class="sw gap">주의</span><span>꼭 읽을 것</span></li>
+</ul></div></header><nav class="tabs" aria-label="페이지"><div class="grp-row" role="group" aria-label="분류"><button type="button" class="gb" data-grp="o">개요</button><button type="button" class="gb" data-grp="p">준비</button><button type="button" class="gb" data-grp="r">실행</button><button type="button" class="gb" data-grp="x">막혔을 때·참고</button></div><div class="tab-row" role="tablist"><button type="button" class="tab" role="tab" data-deck="home" data-g="o"><span class="tn">00</span>개요</button><button type="button" class="tab" role="tab" data-deck="env" data-g="p"><span class="tn">01</span>실행 환경</button><button type="button" class="tab" role="tab" data-deck="open" data-g="p"><span class="tn">02</span>코드 열기</button><button type="button" class="tab" role="tab" data-deck="tree" data-g="p"><span class="tn">03</span>코드 구조</button><button type="button" class="tab" role="tab" data-deck="install" data-g="p"><span class="tn">04</span>설치</button><button type="button" class="tab" role="tab" data-deck="check" data-g="r"><span class="tn">05</span>장치 확인</button><button type="button" class="tab" role="tab" data-deck="a" data-g="r"><span class="tn">06</span>A 시간 측정 · 규칙</button><button type="button" class="tab" role="tab" data-deck="b" data-g="r"><span class="tn">07</span>B 시간 측정 · 학습</button><button type="button" class="tab" role="tab" data-deck="c" data-g="r"><span class="tn">08</span>C 미션 · 규칙</button><button type="button" class="tab" role="tab" data-deck="d" data-g="r"><span class="tn">09</span>D 미션 · 학습</button><button type="button" class="tab" role="tab" data-deck="tune" data-g="r"><span class="tn">10</span>확인과 조정</button><button type="button" class="tab" role="tab" data-deck="stop" data-g="x"><span class="tn">11</span>정지</button><button type="button" class="tab" role="tab" data-deck="fix" data-g="x"><span class="tn">12</span>문제 해결</button><button type="button" class="tab" role="tab" data-deck="lab" data-g="x"><span class="tn">13</span>15~17장 실습</button><button type="button" class="tab" role="tab" data-deck="model" data-g="x"><span class="tn">14</span>모델 비교</button></div></nav><div class="bar" role="toolbar" aria-label="검색"><div class="bar-in"><label class="search" for="q"><input id="q" type="search" placeholder="현재 탭에서 검색: lane_trace, 빌드…" autocomplete="off"><small id="qn" aria-live="polite"></small></label></div></div><div class="layout home"><nav class="toc" aria-label="목차"><div class="toc-deck" data-deck="env" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">01</span><span class="t-sum">실행 환경</span></summary><ol><li><a href="#env-need"><span class="t-name">필요한 것</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="open" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">02</span><span class="t-sum">코드 열기</span></summary><ol><li><a href="#open-how"><span class="t-name">Windows와 Ubuntu</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="tree" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">03</span><span class="t-sum">코드 구조</span></summary><ol><li><a href="#tree-folder"><span class="t-name">폴더 구조</span></a></li><li><a href="#tree-flow"><span class="t-name">신호 흐름</span></a></li><li><a href="#tree-launch"><span class="t-name">launch 한 번에 켜지는 것</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="install" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">04</span><span class="t-sum">설치</span></summary><ol><li><a href="#install-order"><span class="t-name">순서</span></a></li><li><a href="#install-1"><span class="t-name">① 필요한 패키지 (이미 S1을 돌리던 노트북이면 건너뜀)</span></a></li><li><a href="#install-2"><span class="t-name">② 코드 풀고 빌드</span></a></li><li><a href="#install-3"><span class="t-name">③ 터미널을 열 때마다 자동으로 불러오게 하기</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="check" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">05</span><span class="t-sum">장치 확인</span></summary><ol><li><a href="#check-ls"><span class="t-name">확인</span></a></li><li><a href="#check-udev"><span class="t-name">안 보일 때</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="a" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">06</span><span class="t-sum">A 시간 측정 · 규칙</span></summary><ol><li><a href="#a-map"><span class="t-name">켜지는 것 (흐린 것은 끔)</span></a></li><li><a href="#a-before"><span class="t-name">시작 전에</span></a></li><li><a href="#a-1"><span class="t-name">터미널 1</span></a></li><li><a href="#a-2"><span class="t-name">터미널 2</span></a></li><li><a href="#a-3"><span class="t-name">터미널 3 (출발·정지)</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="b" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">07</span><span class="t-sum">B 시간 측정 · 학습</span></summary><ol><li><a href="#b-map"><span class="t-name">켜지는 것 (흐린 것은 끔)</span></a></li><li><a href="#b-before"><span class="t-name">시작 전에</span></a></li><li><a href="#b-1"><span class="t-name">터미널 1</span></a></li><li><a href="#b-2"><span class="t-name">터미널 2</span></a></li><li><a href="#b-3"><span class="t-name">터미널 3</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="c" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">08</span><span class="t-sum">C 미션 · 규칙</span></summary><ol><li><a href="#c-map"><span class="t-name">켜지는 것 (흐린 것은 끔)</span></a></li><li><a href="#c-before"><span class="t-name">시작 전에</span></a></li><li><a href="#c-1"><span class="t-name">터미널 1</span></a></li><li><a href="#c-2"><span class="t-name">터미널 2</span></a></li><li><a href="#c-3"><span class="t-name">터미널 3</span></a></li><li><a href="#c-4"><span class="t-name">터미널 4</span></a></li><li><a href="#c-5"><span class="t-name">터미널 5 (o = 장애물 미션, Space = 출발)</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="d" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">09</span><span class="t-sum">D 미션 · 학습</span></summary><ol><li><a href="#d-map"><span class="t-name">켜지는 것 (흐린 것은 끔)</span></a></li><li><a href="#d-before"><span class="t-name">시작 전에</span></a></li><li><a href="#d-1"><span class="t-name">터미널 1</span></a></li><li><a href="#d-2"><span class="t-name">터미널 2 (끝의 -r 부분이 꼭 있어야 함)</span></a></li><li><a href="#d-3"><span class="t-name">터미널 3</span></a></li><li><a href="#d-4"><span class="t-name">터미널 4</span></a></li><li><a href="#d-5"><span class="t-name">터미널 5 (o = 장애물 미션, Space = 출발)</span></a></li><li><a href="#d-6"><span class="t-name">터미널 6 (학습 모델)</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="tune" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">10</span><span class="t-sum">확인과 조정</span></summary><ol><li><a href="#tune-cmd"><span class="t-name">확인·조정 명령</span></a></li><li><a href="#tune-cam"><span class="t-name">학습 기반 카메라 맞추기</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="stop" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">11</span><span class="t-sum">정지</span></summary><ol><li><a href="#stop-how"><span class="t-name">정지하는 방법</span></a></li><li><a href="#stop-again"><span class="t-name">다시 출발</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="fix" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">12</span><span class="t-sum">문제 해결</span></summary><ol><li><a href="#fix-table"><span class="t-name">증상</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="lab" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">13</span><span class="t-sum">15~17장 실습</span></summary><ol><li><a href="#lab-guard"><span class="t-name">판단 노드 옵션</span></a></li></ol></details></li></ol></div><div class="toc-deck" data-deck="model" hidden><ol><li class="t-ch"><details open><summary><span class="t-chn">14</span><span class="t-sum">모델 비교</span></summary><ol><li><a href="#model-table"><span class="t-name">결과</span></a></li></ol></details></li></ol></div></nav><div></div><main><div class="deck" data-deck="home"><div class="intro"><div class="card"><h2>목차 (준비 → 실행 → 참고)</h2><div class="tbl-wrap"><table><thead><tr><th>#</th><th>탭</th><th>내용</th></tr></thead><tbody><tr><td class="n">01</td><td class="home-list"><a href="#env">실행 환경</a></td><td>어떤 컴퓨터와 장치가 있어야 하는지.</td></tr><tr><td class="n">02</td><td class="home-list"><a href="#open">코드 열기</a></td><td>보기만 할 때와 차량 노트북에서 고칠 때.</td></tr><tr><td class="n">03</td><td class="home-list"><a href="#tree">코드 구조</a></td><td>폴더가 하는 일과 신호가 흐르는 길.</td></tr><tr><td class="n">04</td><td class="home-list"><a href="#install">설치</a></td><td>노트북마다 한 번만.</td></tr><tr><td class="n">05</td><td class="home-list"><a href="#check">장치 확인</a></td><td>실행 전마다 USB 5개가 보이는지.</td></tr><tr><td class="n">06</td><td class="home-list"><a href="#a">A 시간 측정 · 규칙</a></td><td>lane_trace가 운전합니다.</td></tr><tr><td class="n">07</td><td class="home-list"><a href="#b">B 시간 측정 · 학습</a></td><td>steer_net이 운전합니다. lane_trace는 켜지 않습니다.</td></tr><tr><td class="n">08</td><td class="home-list"><a href="#c">C 미션 · 규칙</a></td><td>장애물과 신호등까지.</td></tr><tr><td class="n">09</td><td class="home-list"><a href="#d">D 미션 · 학습</a></td><td>조향은 모델, 정지선과 차로 변경 판단은 lane_trace.</td></tr><tr><td class="n">10</td><td class="home-list"><a href="#tune">확인과 조정</a></td><td>노드가 도는지 보고 속도와 조향을 맞춥니다.</td></tr><tr><td class="n">11</td><td class="home-list"><a href="#stop">정지</a></td><td>세 가지 방법과 다시 출발하는 순서.</td></tr><tr><td class="n">12</td><td class="home-list"><a href="#fix">문제 해결</a></td><td>증상별로 확인할 것.</td></tr><tr><td class="n">13</td><td class="home-list"><a href="#lab">15~17장 실습</a></td><td>실차용 코드(r32)로 시뮬레이션 실습을 할 때.</td></tr><tr><td class="n">14</td><td class="home-list"><a href="#model">모델 비교</a></td><td>시뮬레이션, D 구성.</td></tr></tbody></table></div></div><div><div class="card"><h2>무엇을 돌릴까</h2><div class="tbl-wrap"><table><thead><tr><th></th><th>규칙 기반</th><th>학습 기반</th></tr></thead><tbody class="home-list"><tr><td>시간 측정</td><td><a href="#a">A 구성</a></td><td><a href="#b">B 구성</a></td></tr><tr><td>미션(장애물·신호등)</td><td><a href="#c">C 구성</a></td><td><a href="#d">D 구성</a></td></tr></tbody></table></div></div><div class="card"><h2>읽기 전에</h2><div class="warn"><b>어디까지 확인했나.</b> 빌드와 <code>lane_trace</code>·<code>obs_evade</code>·<code>decision_auto</code>·<code>cmd_mux</code>·<code>mission_manager</code>·<code>steer_net</code> 실행은 PC의 ROS 2 시뮬레이션에서 확인했습니다. <b>실차, 카메라, 라이다, 조이스틱, <code>sign_detect</code>, launch 한 번에 켜기는 확인하지 않았습니다.</b> 그 부분의 명령은 코드와 문서를 읽고 적은 것입니다.</div></div></div></div></div><div class="deck" data-deck="env" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 준비</p><h2><span class="ch-num">01</span> 실행 환경</h2><p class="ch-blurb">어떤 컴퓨터와 장치가 있어야 하는지.</p></header><div class="card" id="env-need"><h3>필요한 것</h3><div class="wrap"><table>
 <tr><th>항목</th><th>필요한 것</th></tr>
 <tr><td>운영체제</td><td><b>Ubuntu 22.04 (리눅스를 직접 설치한 노트북)</b>. Windows에서는 실차를 돌릴 수 없고, WSL·가상머신은 카메라 영상이 제대로 오지 않습니다.</td></tr>
 <tr><td>ROS</td><td>ROS 2 Humble</td></tr>
 <tr><td>실행 도구</td><td><b>터미널</b> (<code>Ctrl+Alt+T</code>). VS Code는 코드를 볼 때만 쓰고, 없어도 실행됩니다.</td></tr>
 <tr><td>USB로 꽂는 것</td><td>아두이노, 라이다, 카메라 2대(차선·신호등), 조이스틱</td></tr>
-</table></div>
-
-<h2 id="open">2. 코드 여는 법</h2>
-<p><b>보기만 할 때(Windows)</b>: <code>S1_실차용_수정판_r32_전체.zip</code>의 압축을 풀고 VS Code에서 <b>파일 → 폴더 열기</b>로 안의 <code>S1</code> 폴더를 엽니다. <code>steer_net</code>은 n1 zip의 <code>S1</code> 폴더에 있습니다.</p>
+</table></div></div></section></div><div class="deck" data-deck="open" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 준비</p><h2><span class="ch-num">02</span> 코드 열기</h2><p class="ch-blurb">보기만 할 때와 차량 노트북에서 고칠 때.</p></header><div class="card" id="open-how"><h3>Windows와 Ubuntu</h3><p><b>보기만 할 때(Windows)</b>: <code>S1_실차용_수정판_r32_전체.zip</code>의 압축을 풀고 VS Code에서 <b>파일 → 폴더 열기</b>로 안의 <code>S1</code> 폴더를 엽니다. <code>steer_net</code>은 n1 zip의 <code>S1</code> 폴더에 있습니다.</p>
 <p><b>차량 노트북(Ubuntu)</b>: 4번 설치를 마친 뒤</p>
 <div class="cmd"><pre>code ~/s1_ws/src/S1</pre></div>
-<p>코드나 yaml을 고치면 저장한 뒤 <b>그 노드만 <code>Ctrl+C</code>로 끄고 다시 켭니다</b>. (<code>--symlink-install</code>로 빌드한 경우. 파일을 새로 추가했거나 아두이노 펌웨어를 고친 경우는 다릅니다.)</p>
-
-<h2 id="tree">3. 코드 구조</h2>
-<pre>S1/
-├─ s1_stack/            명령을 고르고 아두이노로 보내는 부분
-│  ├─ launch/s1_stack.launch.py   한 번에 켜는 파일
-│  ├─ config/  front_1019.yaml(현행) · mode_time_trial.yaml · mode_mission.yaml
-│  └─ s1_stack/  decision_auto.py · cmd_mux.py · serial_sender.py
-│                joy_to_twist.py · key_control.py · mission_manager.py · park_mission.py
-├─ lane_trace/          차선·정지선 검출 (규칙 기반)
-├─ steer_net/           차선을 보고 조향 (학습 모델, n1에서 추가)
-│  ├─ model/best_ss.onnx
-│  └─ config/steer_net.yaml
-├─ obs_evade/           라이다로 장애물 회피(차로 변경)
-├─ sign_detect/         신호등 인식 (YOLO, best_0808.pt)
-├─ sllidar_ros2/        라이다 드라이버
-├─ Arduino/S1/S1.ino    모터·조향 펌웨어 (아두이노에 올라가는 코드)
-├─ scripts/             점검·시험 도구
-└─ udev/                USB 장치 이름 고정 규칙</pre>
-<h3>신호가 흐르는 순서</h3>
-<pre>카메라 → lane_trace 또는 steer_net ─ /cmd_lane ─┐
-라이다 → obs_evade ─ /cmd_obs ──────────────────┤→ decision_auto ─ /cmd_auto ─┐
-신호등 → sign_detect, 정지선 → lane_trace ──────┘                              ├→ cmd_mux → serial_sender → 아두이노
-조이스틱 → joy_to_twist ─ /cmd_manual ─────────────────────────────────────────┘</pre>
-
-<h2 id="install">4. 설치 (노트북마다 한 번)</h2>
-<p>두 zip 파일을 <code>~/Downloads</code>(다운로드 폴더)에 넣고, ROS 2 Humble이 설치된 상태에서 시작합니다. 인터넷이 필요합니다.</p>
-<div class="t">① 필요한 패키지 (이미 S1을 돌리던 노트북이면 건너뜀)</div>
+<p>코드나 yaml을 고치면 저장한 뒤 <b>그 노드만 <code>Ctrl+C</code>로 끄고 다시 켭니다</b>. (<code>--symlink-install</code>로 빌드한 경우. 파일을 새로 추가했거나 아두이노 펌웨어를 고친 경우는 다릅니다.)</p></div></section></div><div class="deck" data-deck="tree" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 준비</p><h2><span class="ch-num">03</span> 코드 구조</h2><p class="ch-blurb">폴더가 하는 일과 신호가 흐르는 길.</p></header><div class="card" id="tree-folder"><h3>폴더 구조</h3><div class="tree"><div class="root">S1/</div><div class="cols"><div class="col see"><div class="hd">인지<small>보고 알아내기</small></div><div class="it"><b>lane_trace/</b><span>차선·정지선 검출 (규칙 기반)</span></div><div class="it"><b>steer_net/</b><span>학습 모델 조향 · model/best_ss.onnx · n1에서 추가</span></div><div class="it"><b>sign_detect/</b><span>신호등 인식 (YOLO, best_0808.pt)</span></div><div class="it"><b>obs_evade/</b><span>라이다로 장애물 회피</span></div><div class="it"><b>sllidar_ros2/</b><span>라이다 드라이버</span></div></div><div class="col judge"><div class="hd">판단<small>무엇을 따를지 <code>s1_stack/s1_stack/</code></small></div><div class="it"><b>decision_auto.py</b><span>명령 중 하나 고르기</span></div><div class="it"><b>mission_manager.py</b><span>미션 상태 관리</span></div><div class="it"><b>park_mission.py · park_logic.py</b><span>주차 (이번 대회 제외)</span></div></div><div class="col out"><div class="hd">전달<small>바퀴까지 보내기 <code>s1_stack/s1_stack/</code></small></div><div class="it"><b>cmd_mux.py</b><span>자동·수동 전환</span></div><div class="it"><b>serial_sender.py · serial_protocol.py</b><span>아두이노로 전송</span></div><div class="it"><b>joy_to_twist.py</b><span>조이스틱 → 명령</span></div><div class="it"><b>key_control.py</b><span>키보드로 출발·정지</span></div></div><div class="col car"><div class="hd">차·설정·도구<small></small></div><div class="it"><b>Arduino/S1/S1.ino</b><span>모터·조향 펌웨어 (n1·r32 zip)</span></div><div class="it"><b>s1_stack/launch/</b><span>한 번에 켜는 파일</span></div><div class="it"><b>s1_stack/config/</b><span>front_1019 · mode_time_trial · mode_mission</span></div><div class="it"><b>scripts/</b><span>점검·시험 도구</span></div><div class="it"><b>udev/</b><span>USB 장치 이름 고정</span></div></div></div></div></div><div class="card" id="tree-flow"><h3>신호 흐름</h3><div class="dia"><svg viewBox="0 0 960 440" role="img" aria-label="센서에서 아두이노까지 신호 흐름"><defs><marker id="ahNone" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><text x="10" y="18" class="col">센서·입력</text><text x="200" y="18" class="col">인지</text><text x="480" y="18" class="col">판단</text><text x="650" y="18" class="col">전달</text><text x="820" y="18" class="col">차</text><g class="nd sensor"><rect x="10" y="40" width="130" height="52" rx="8"/><text x="75.0" y="62" class="n">차선 카메라</text><text x="75.0" y="80" class="s">/dev/cam_lane</text></g><g class="nd sensor"><rect x="10" y="180" width="130" height="52" rx="8"/><text x="75.0" y="202" class="n">라이다</text><text x="75.0" y="220" class="s">/scan</text></g><g class="nd sensor"><rect x="10" y="260" width="130" height="52" rx="8"/><text x="75.0" y="282" class="n">신호등 카메라</text><text x="75.0" y="300" class="s">/dev/cam_front</text></g><g class="nd sensor"><rect x="10" y="360" width="130" height="52" rx="8"/><text x="75.0" y="382" class="n">조이스틱·키보드</text><text x="75.0" y="400" class="s">/joy</text></g><g class="nd see"><rect x="200" y="40" width="150" height="52" rx="8"/><text x="275.0" y="62" class="n">lane_trace</text><text x="275.0" y="80" class="s">차선·정지선</text></g><g class="nd see"><rect x="200" y="110" width="150" height="52" rx="8"/><text x="275.0" y="132" class="n">steer_net</text><text x="275.0" y="150" class="s">학습 조향</text></g><g class="nd see"><rect x="200" y="180" width="150" height="52" rx="8"/><text x="275.0" y="202" class="n">obs_evade</text><text x="275.0" y="220" class="s">장애물 회피</text></g><g class="nd see"><rect x="200" y="260" width="150" height="52" rx="8"/><text x="275.0" y="282" class="n">sign_detect</text><text x="275.0" y="300" class="s">신호등 인식</text></g><g class="nd see"><rect x="200" y="360" width="150" height="52" rx="8"/><text x="275.0" y="382" class="n">joy_to_twist</text><text x="275.0" y="400" class="s">수동 명령</text></g><g class="nd judge"><rect x="480" y="160" width="130" height="52" rx="8"/><text x="545.0" y="182" class="n">decision_auto</text><text x="545.0" y="200" class="s">하나를 고름</text></g><g class="nd out"><rect x="650" y="260" width="120" height="52" rx="8"/><text x="710.0" y="282" class="n">cmd_mux</text><text x="710.0" y="300" class="s">자동 / 수동</text></g><g class="nd out"><rect x="820" y="260" width="130" height="52" rx="8"/><text x="885.0" y="282" class="n">serial_sender</text><text x="885.0" y="300" class="s">USB 전송</text></g><g class="nd car"><rect x="820" y="360" width="130" height="52" rx="8"/><text x="885.0" y="382" class="n">아두이노</text><text x="885.0" y="400" class="s">모터·조향</text></g><g class="ar "><path d="M140,66 L200,66" marker-end="url(#ahNone)"/></g><g class="ar "><path d="M140,66 L168,66 L168,136 L200,136" marker-end="url(#ahNone)"/></g><g class="ar "><path d="M140,206 L200,206" marker-end="url(#ahNone)"/></g><g class="ar "><path d="M140,286 L200,286" marker-end="url(#ahNone)"/></g><g class="ar "><path d="M140,386 L200,386" marker-end="url(#ahNone)"/></g><g class="ar "><path d="M350,56 L500,56 L500,160" marker-end="url(#ahNone)"/><text x="362" y="50">/cmd_lane</text></g><g class="ar "><path d="M350,136 L440,136 L440,172 L480,172" marker-end="url(#ahNone)"/><text x="362" y="130">/cmd_lane</text></g><g class="ar "><path d="M350,80 L462,80 L462,188 L480,188" marker-end="url(#ahNone)"/><text x="354" y="98">/stop_line_y</text></g><g class="ar "><path d="M350,206 L480,206" marker-end="url(#ahNone)"/><text x="362" y="200">/cmd_obs</text></g><g class="ar "><path d="M350,286 L545,286 L545,212" marker-end="url(#ahNone)"/><text x="362" y="280">/light_stop · /light_green</text></g><g class="ar "><path d="M610,186 L710,186 L710,260" marker-end="url(#ahNone)"/><text x="620" y="180">/cmd_auto</text></g><g class="ar "><path d="M350,386 L710,386 L710,312" marker-end="url(#ahNone)"/><text x="362" y="380">/cmd_manual</text></g><g class="ar "><path d="M770,286 L820,286" marker-end="url(#ahNone)"/><text x="768" y="252">/cmd_out</text></g><g class="ar "><path d="M885,312 L885,360" marker-end="url(#ahNone)"/></g></svg></div></div><div class="card" id="tree-launch"><h3>launch 한 번에 켜지는 것</h3><p><code>s1_stack.launch.py</code>가 켜는 것들입니다. <code>lane_trace</code>, <code>obs_evade</code>, <code>sign_detect</code>, <code>steer_net</code>, <code>key_control</code>은 터미널에서 따로 켭니다.</p><div class="chips"><span class="chip out">serial_sender</span><span class="chip out">decision_auto</span><span class="chip out">mission_manager</span><span class="chip out">park_mission</span><span class="chip out">joy_node</span><span class="chip out">joy_to_twist</span><span class="chip out">cmd_mux</span><span class="chip out">라이다</span><span class="chip out">카메라 2대</span></div></div></section></div><div class="deck" data-deck="install" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 준비</p><h2><span class="ch-num">04</span> 설치</h2><p class="ch-blurb">노트북마다 한 번만.</p></header><div class="card" id="install-order"><h3>순서</h3><ol class="steps"><li>필요한 패키지</li><li>코드 풀고 빌드</li><li>터미널 설정</li><li>새 터미널 열기</li></ol><p>두 zip 파일을 <code>~/Downloads</code>(다운로드 폴더)에 넣고, ROS 2 Humble이 설치된 상태에서 시작합니다. 인터넷이 필요합니다.</p>
+</div><div class="card" id="install-1"><h3>① 필요한 패키지 (이미 S1을 돌리던 노트북이면 건너뜀)</h3>
 <div class="cmd"><pre>sudo apt update
 sudo apt install -y ros-humble-usb-cam ros-humble-cv-bridge ros-humble-joy python3-colcon-common-extensions python3-pip v4l-utils
 pip install ultralytics torch torchvision pyserial "numpy<2.0" "setuptools==58.2.0"
 pip uninstall -y opencv-python opencv-python-headless
 sudo usermod -aG dialout,video $USER</pre></div>
 <p class="mut">마지막 줄을 실행했으면 <b>로그아웃했다가 다시 로그인</b>해야 적용됩니다.</p>
-<div class="t">② 코드 풀고 빌드</div>
+</div><div class="card" id="install-2"><h3>② 코드 풀고 빌드</h3>
 <p><code>~/s1_ws/src/S1</code>이 이미 있으면 먼저 옮겨 둡니다: <code>mv ~/s1_ws/src/S1 ~/S1_backup</code></p>
 <div class="cmd"><pre>mkdir -p ~/s1_ws/src ~/tmp_s1 && cd ~/tmp_s1
 unzip -q -o ~/Downloads/S1_실차용_수정판_r32_전체.zip -d r32
@@ -89,7 +467,7 @@ pip install "onnxruntime==1.23.2" "numpy<2.0"
 source /opt/ros/humble/setup.bash
 cd ~/s1_ws && colcon build --symlink-install</pre></div>
 <p>마지막에 <code>Summary: ... packages finished</code>가 나오면 성공입니다. <code>sllidar_ros2</code>의 경고(stderr)는 빌드 실패가 아닙니다.</p>
-<div class="t">③ 터미널을 열 때마다 자동으로 불러오게 하기</div>
+</div><div class="card" id="install-3"><h3>③ 터미널을 열 때마다 자동으로 불러오게 하기</h3>
 <p><code>TEAM=1</code>의 숫자를 <b>팀 번호로 바꿔서</b> 실행합니다. 같은 와이파이의 다른 팀 차와 명령이 섞이지 않게 합니다.</p>
 <div class="cmd"><pre>TEAM=1
 cat >> ~/.bashrc &lt;&lt;EOF
@@ -99,66 +477,25 @@ export ROS_DOMAIN_ID=$TEAM
 export CFG=~/s1_ws/src/S1/s1_stack/config/front_1019.yaml
 export NET=~/s1_ws/src/S1/steer_net/config/steer_net.yaml
 EOF</pre></div>
-<p><b>그다음 터미널을 새로 엽니다.</b></p>
-
-<h2 id="check">5. 장치 확인 (실행 전마다)</h2>
-<div class="cmd"><pre>ls -l /dev/arduino_mega /dev/rplidar /dev/cam_lane /dev/cam_front /dev/input/js0</pre></div>
+<p><b>그다음 터미널을 새로 엽니다.</b></p></div></section></div><div class="deck" data-deck="check" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 실행</p><h2><span class="ch-num">05</span> 장치 확인</h2><p class="ch-blurb">실행 전마다 USB 5개가 보이는지.</p></header><div class="card" id="check-ls"><h3>확인</h3><div class="chips"><span class="chip sensor">arduino_mega</span><span class="chip sensor">rplidar</span><span class="chip sensor">cam_lane</span><span class="chip sensor">cam_front</span><span class="chip sensor">js0</span></div><div class="cmd"><pre>ls -l /dev/arduino_mega /dev/rplidar /dev/cam_lane /dev/cam_front /dev/input/js0</pre></div></div><div class="card" id="check-udev"><h3>안 보일 때</h3>
 <p>5개가 모두 보여야 합니다. 안 보이면 이름 규칙을 설치합니다.</p>
 <div class="cmd"><pre>sudo cp ~/s1_ws/src/S1/udev/99-robot.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger</pre></div>
-<div class="warn">규칙 파일에는 <b>특정 차 한 대의 장치 일련번호</b>가 적혀 있습니다. 다른 차는 규칙을 설치해도 안 보일 수 있고, 그때는 그 차의 일련번호로 파일을 고쳐야 합니다. 일련번호는 <code>udevadm info -a -n /dev/ttyACM0 | grep -m1 '{serial}'</code>(카메라는 <code>/dev/video0</code>)로 확인합니다.</div>
+<div class="warn">규칙 파일에는 <b>특정 차 한 대의 장치 일련번호</b>가 적혀 있습니다. 다른 차는 규칙을 설치해도 안 보일 수 있고, 그때는 그 차의 일련번호로 파일을 고쳐야 합니다. 일련번호는 <code>udevadm info -a -n /dev/ttyACM0 | grep -m1 '{serial}'</code>(카메라는 <code>/dev/video0</code>)로 확인합니다.</div></div></section></div><div class="deck" data-deck="a" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 실행</p><h2><span class="ch-num">06</span> A 시간 측정 · 규칙</h2><p class="ch-blurb">lane_trace가 운전합니다.</p></header><div class="card" id="a-map"><h3>켜지는 것 (흐린 것은 끔)</h3><div class="dia"><svg viewBox="0 0 960 440" role="img" aria-label="센서에서 아두이노까지 신호 흐름"><defs><marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><text x="10" y="18" class="col">센서·입력</text><text x="200" y="18" class="col">인지</text><text x="480" y="18" class="col">판단</text><text x="650" y="18" class="col">전달</text><text x="820" y="18" class="col">차</text><g class="nd sensor"><rect x="10" y="40" width="130" height="52" rx="8"/><text x="75.0" y="62" class="n">차선 카메라</text><text x="75.0" y="80" class="s">/dev/cam_lane</text></g><g class="nd sensor"><rect x="10" y="180" width="130" height="52" rx="8"/><text x="75.0" y="202" class="n">라이다</text><text x="75.0" y="220" class="s">/scan</text></g><g class="nd sensor"><rect x="10" y="260" width="130" height="52" rx="8"/><text x="75.0" y="282" class="n">신호등 카메라</text><text x="75.0" y="300" class="s">/dev/cam_front</text></g><g class="nd sensor"><rect x="10" y="360" width="130" height="52" rx="8"/><text x="75.0" y="382" class="n">조이스틱·키보드</text><text x="75.0" y="400" class="s">/joy</text></g><g class="nd see"><rect x="200" y="40" width="150" height="52" rx="8"/><text x="275.0" y="62" class="n">lane_trace</text><text x="275.0" y="80" class="s">차선·정지선</text></g><g class="nd see off"><rect x="200" y="110" width="150" height="52" rx="8"/><text x="275.0" y="132" class="n">steer_net</text><text x="275.0" y="150" class="s">학습 조향</text></g><g class="nd see off"><rect x="200" y="180" width="150" height="52" rx="8"/><text x="275.0" y="202" class="n">obs_evade</text><text x="275.0" y="220" class="s">장애물 회피</text></g><g class="nd see off"><rect x="200" y="260" width="150" height="52" rx="8"/><text x="275.0" y="282" class="n">sign_detect</text><text x="275.0" y="300" class="s">신호등 인식</text></g><g class="nd see"><rect x="200" y="360" width="150" height="52" rx="8"/><text x="275.0" y="382" class="n">joy_to_twist</text><text x="275.0" y="400" class="s">수동 명령</text></g><g class="nd judge"><rect x="480" y="160" width="130" height="52" rx="8"/><text x="545.0" y="182" class="n">decision_auto</text><text x="545.0" y="200" class="s">하나를 고름</text></g><g class="nd out"><rect x="650" y="260" width="120" height="52" rx="8"/><text x="710.0" y="282" class="n">cmd_mux</text><text x="710.0" y="300" class="s">자동 / 수동</text></g><g class="nd out"><rect x="820" y="260" width="130" height="52" rx="8"/><text x="885.0" y="282" class="n">serial_sender</text><text x="885.0" y="300" class="s">USB 전송</text></g><g class="nd car"><rect x="820" y="360" width="130" height="52" rx="8"/><text x="885.0" y="382" class="n">아두이노</text><text x="885.0" y="400" class="s">모터·조향</text></g><g class="ar "><path d="M140,66 L200,66" marker-end="url(#aha)"/></g><g class="ar off"><path d="M140,66 L168,66 L168,136 L200,136" marker-end="url(#aha)"/></g><g class="ar off"><path d="M140,206 L200,206" marker-end="url(#aha)"/></g><g class="ar off"><path d="M140,286 L200,286" marker-end="url(#aha)"/></g><g class="ar "><path d="M140,386 L200,386" marker-end="url(#aha)"/></g><g class="ar "><path d="M350,56 L500,56 L500,160" marker-end="url(#aha)"/><text x="362" y="50">/cmd_lane</text></g><g class="ar "><path d="M610,186 L710,186 L710,260" marker-end="url(#aha)"/><text x="620" y="180">/cmd_auto</text></g><g class="ar "><path d="M350,386 L710,386 L710,312" marker-end="url(#aha)"/><text x="362" y="380">/cmd_manual</text></g><g class="ar "><path d="M770,286 L820,286" marker-end="url(#aha)"/><text x="768" y="252">/cmd_out</text></g><g class="ar "><path d="M885,312 L885,360" marker-end="url(#aha)"/></g></svg></div></div><div class="card" id="a-before"><h3>시작 전에</h3><div class="warn"><b>처음에는 바퀴를 바닥에서 띄우고</b> 실행합니다. 켠 직후는 정지 모드입니다. <code>key_control</code> 창에서 <b>Space</b>로 출발, 달리는 중 <b>아무 키</b>로 정지.</div>
+<p>칸마다 <b>터미널을 하나씩 새로 열어</b> 위에서부터 실행합니다. 다른 구성으로 바꿀 때는 모두 <code>Ctrl+C</code>로 끄고 시작합니다.</p></div><div class="card" id="a-1"><h3>터미널 1</h3><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=time_trial</pre></div></div><div class="card" id="a-2"><h3>터미널 2</h3><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG</pre></div></div><div class="card" id="a-3"><h3>터미널 3 (출발·정지)</h3><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div></div></section></div><div class="deck" data-deck="b" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 실행</p><h2><span class="ch-num">07</span> B 시간 측정 · 학습</h2><p class="ch-blurb">steer_net이 운전합니다. lane_trace는 켜지 않습니다.</p></header><div class="card" id="b-map"><h3>켜지는 것 (흐린 것은 끔)</h3><div class="dia"><svg viewBox="0 0 960 440" role="img" aria-label="센서에서 아두이노까지 신호 흐름"><defs><marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><text x="10" y="18" class="col">센서·입력</text><text x="200" y="18" class="col">인지</text><text x="480" y="18" class="col">판단</text><text x="650" y="18" class="col">전달</text><text x="820" y="18" class="col">차</text><g class="nd sensor"><rect x="10" y="40" width="130" height="52" rx="8"/><text x="75.0" y="62" class="n">차선 카메라</text><text x="75.0" y="80" class="s">/dev/cam_lane</text></g><g class="nd sensor"><rect x="10" y="180" width="130" height="52" rx="8"/><text x="75.0" y="202" class="n">라이다</text><text x="75.0" y="220" class="s">/scan</text></g><g class="nd sensor"><rect x="10" y="260" width="130" height="52" rx="8"/><text x="75.0" y="282" class="n">신호등 카메라</text><text x="75.0" y="300" class="s">/dev/cam_front</text></g><g class="nd sensor"><rect x="10" y="360" width="130" height="52" rx="8"/><text x="75.0" y="382" class="n">조이스틱·키보드</text><text x="75.0" y="400" class="s">/joy</text></g><g class="nd see off"><rect x="200" y="40" width="150" height="52" rx="8"/><text x="275.0" y="62" class="n">lane_trace</text><text x="275.0" y="80" class="s">차선·정지선</text></g><g class="nd see"><rect x="200" y="110" width="150" height="52" rx="8"/><text x="275.0" y="132" class="n">steer_net</text><text x="275.0" y="150" class="s">학습 조향</text></g><g class="nd see off"><rect x="200" y="180" width="150" height="52" rx="8"/><text x="275.0" y="202" class="n">obs_evade</text><text x="275.0" y="220" class="s">장애물 회피</text></g><g class="nd see off"><rect x="200" y="260" width="150" height="52" rx="8"/><text x="275.0" y="282" class="n">sign_detect</text><text x="275.0" y="300" class="s">신호등 인식</text></g><g class="nd see"><rect x="200" y="360" width="150" height="52" rx="8"/><text x="275.0" y="382" class="n">joy_to_twist</text><text x="275.0" y="400" class="s">수동 명령</text></g><g class="nd judge"><rect x="480" y="160" width="130" height="52" rx="8"/><text x="545.0" y="182" class="n">decision_auto</text><text x="545.0" y="200" class="s">하나를 고름</text></g><g class="nd out"><rect x="650" y="260" width="120" height="52" rx="8"/><text x="710.0" y="282" class="n">cmd_mux</text><text x="710.0" y="300" class="s">자동 / 수동</text></g><g class="nd out"><rect x="820" y="260" width="130" height="52" rx="8"/><text x="885.0" y="282" class="n">serial_sender</text><text x="885.0" y="300" class="s">USB 전송</text></g><g class="nd car"><rect x="820" y="360" width="130" height="52" rx="8"/><text x="885.0" y="382" class="n">아두이노</text><text x="885.0" y="400" class="s">모터·조향</text></g><g class="ar off"><path d="M140,66 L200,66" marker-end="url(#ahb)"/></g><g class="ar "><path d="M140,66 L168,66 L168,136 L200,136" marker-end="url(#ahb)"/></g><g class="ar off"><path d="M140,206 L200,206" marker-end="url(#ahb)"/></g><g class="ar off"><path d="M140,286 L200,286" marker-end="url(#ahb)"/></g><g class="ar "><path d="M140,386 L200,386" marker-end="url(#ahb)"/></g><g class="ar "><path d="M350,136 L440,136 L440,172 L480,172" marker-end="url(#ahb)"/><text x="362" y="130">/cmd_lane</text></g><g class="ar "><path d="M610,186 L710,186 L710,260" marker-end="url(#ahb)"/><text x="620" y="180">/cmd_auto</text></g><g class="ar "><path d="M350,386 L710,386 L710,312" marker-end="url(#ahb)"/><text x="362" y="380">/cmd_manual</text></g><g class="ar "><path d="M770,286 L820,286" marker-end="url(#ahb)"/><text x="768" y="252">/cmd_out</text></g><g class="ar "><path d="M885,312 L885,360" marker-end="url(#ahb)"/></g></svg></div></div><div class="card" id="b-before"><h3>시작 전에</h3><div class="warn"><b>처음에는 바퀴를 바닥에서 띄우고</b> 실행합니다. 켠 직후는 정지 모드입니다. <code>key_control</code> 창에서 <b>Space</b>로 출발, 달리는 중 <b>아무 키</b>로 정지.</div>
+<p>칸마다 <b>터미널을 하나씩 새로 열어</b> 위에서부터 실행합니다. 다른 구성으로 바꿀 때는 모두 <code>Ctrl+C</code>로 끄고 시작합니다.</p>
 
-<h2 id="run">6. 실행</h2>
-<div class="warn"><b>처음에는 바퀴를 바닥에서 띄우고</b> 실행합니다. 켠 직후는 정지 모드입니다. <code>key_control</code> 창에서 <b>Space</b>로 출발, 달리는 중 <b>아무 키</b>로 정지.</div>
-<p>칸마다 <b>터미널을 하나씩 새로 열어</b> 위에서부터 실행합니다. 네 가지 중 <b>하나만</b> 고릅니다. 다른 구성으로 바꿀 때는 모두 <code>Ctrl+C</code>로 끄고 시작합니다.</p>
+<p><code>lane_trace</code>는 <b>켜지 않습니다</b>.</p></div><div class="card" id="b-1"><h3>터미널 1</h3><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=time_trial</pre></div></div><div class="card" id="b-2"><h3>터미널 2</h3><div class="cmd"><pre>ros2 run steer_net steer_net --ros-args --params-file $NET</pre></div></div><div class="card" id="b-3"><h3>터미널 3</h3><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div></div></section></div><div class="deck" data-deck="c" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 실행</p><h2><span class="ch-num">08</span> C 미션 · 규칙</h2><p class="ch-blurb">장애물과 신호등까지.</p></header><div class="card" id="c-map"><h3>켜지는 것 (흐린 것은 끔)</h3><div class="dia"><svg viewBox="0 0 960 440" role="img" aria-label="센서에서 아두이노까지 신호 흐름"><defs><marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><text x="10" y="18" class="col">센서·입력</text><text x="200" y="18" class="col">인지</text><text x="480" y="18" class="col">판단</text><text x="650" y="18" class="col">전달</text><text x="820" y="18" class="col">차</text><g class="nd sensor"><rect x="10" y="40" width="130" height="52" rx="8"/><text x="75.0" y="62" class="n">차선 카메라</text><text x="75.0" y="80" class="s">/dev/cam_lane</text></g><g class="nd sensor"><rect x="10" y="180" width="130" height="52" rx="8"/><text x="75.0" y="202" class="n">라이다</text><text x="75.0" y="220" class="s">/scan</text></g><g class="nd sensor"><rect x="10" y="260" width="130" height="52" rx="8"/><text x="75.0" y="282" class="n">신호등 카메라</text><text x="75.0" y="300" class="s">/dev/cam_front</text></g><g class="nd sensor"><rect x="10" y="360" width="130" height="52" rx="8"/><text x="75.0" y="382" class="n">조이스틱·키보드</text><text x="75.0" y="400" class="s">/joy</text></g><g class="nd see"><rect x="200" y="40" width="150" height="52" rx="8"/><text x="275.0" y="62" class="n">lane_trace</text><text x="275.0" y="80" class="s">차선·정지선</text></g><g class="nd see off"><rect x="200" y="110" width="150" height="52" rx="8"/><text x="275.0" y="132" class="n">steer_net</text><text x="275.0" y="150" class="s">학습 조향</text></g><g class="nd see"><rect x="200" y="180" width="150" height="52" rx="8"/><text x="275.0" y="202" class="n">obs_evade</text><text x="275.0" y="220" class="s">장애물 회피</text></g><g class="nd see"><rect x="200" y="260" width="150" height="52" rx="8"/><text x="275.0" y="282" class="n">sign_detect</text><text x="275.0" y="300" class="s">신호등 인식</text></g><g class="nd see"><rect x="200" y="360" width="150" height="52" rx="8"/><text x="275.0" y="382" class="n">joy_to_twist</text><text x="275.0" y="400" class="s">수동 명령</text></g><g class="nd judge"><rect x="480" y="160" width="130" height="52" rx="8"/><text x="545.0" y="182" class="n">decision_auto</text><text x="545.0" y="200" class="s">하나를 고름</text></g><g class="nd out"><rect x="650" y="260" width="120" height="52" rx="8"/><text x="710.0" y="282" class="n">cmd_mux</text><text x="710.0" y="300" class="s">자동 / 수동</text></g><g class="nd out"><rect x="820" y="260" width="130" height="52" rx="8"/><text x="885.0" y="282" class="n">serial_sender</text><text x="885.0" y="300" class="s">USB 전송</text></g><g class="nd car"><rect x="820" y="360" width="130" height="52" rx="8"/><text x="885.0" y="382" class="n">아두이노</text><text x="885.0" y="400" class="s">모터·조향</text></g><g class="ar "><path d="M140,66 L200,66" marker-end="url(#ahc)"/></g><g class="ar off"><path d="M140,66 L168,66 L168,136 L200,136" marker-end="url(#ahc)"/></g><g class="ar "><path d="M140,206 L200,206" marker-end="url(#ahc)"/></g><g class="ar "><path d="M140,286 L200,286" marker-end="url(#ahc)"/></g><g class="ar "><path d="M140,386 L200,386" marker-end="url(#ahc)"/></g><g class="ar "><path d="M350,56 L500,56 L500,160" marker-end="url(#ahc)"/><text x="362" y="50">/cmd_lane</text></g><g class="ar "><path d="M350,80 L462,80 L462,188 L480,188" marker-end="url(#ahc)"/><text x="354" y="98">/stop_line_y</text></g><g class="ar "><path d="M350,206 L480,206" marker-end="url(#ahc)"/><text x="362" y="200">/cmd_obs</text></g><g class="ar "><path d="M350,286 L545,286 L545,212" marker-end="url(#ahc)"/><text x="362" y="280">/light_stop · /light_green</text></g><g class="ar "><path d="M610,186 L710,186 L710,260" marker-end="url(#ahc)"/><text x="620" y="180">/cmd_auto</text></g><g class="ar "><path d="M350,386 L710,386 L710,312" marker-end="url(#ahc)"/><text x="362" y="380">/cmd_manual</text></g><g class="ar "><path d="M770,286 L820,286" marker-end="url(#ahc)"/><text x="768" y="252">/cmd_out</text></g><g class="ar "><path d="M885,312 L885,360" marker-end="url(#ahc)"/></g></svg></div></div><div class="card" id="c-before"><h3>시작 전에</h3><div class="warn"><b>처음에는 바퀴를 바닥에서 띄우고</b> 실행합니다. 켠 직후는 정지 모드입니다. <code>key_control</code> 창에서 <b>Space</b>로 출발, 달리는 중 <b>아무 키</b>로 정지.</div>
+<p>칸마다 <b>터미널을 하나씩 새로 열어</b> 위에서부터 실행합니다. 다른 구성으로 바꿀 때는 모두 <code>Ctrl+C</code>로 끄고 시작합니다.</p></div><div class="card" id="c-1"><h3>터미널 1</h3><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=mission</pre></div></div><div class="card" id="c-2"><h3>터미널 2</h3><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG</pre></div></div><div class="card" id="c-3"><h3>터미널 3</h3><div class="cmd"><pre>ros2 run obs_evade obs_evade --ros-args --params-file $CFG</pre></div></div><div class="card" id="c-4"><h3>터미널 4</h3><div class="cmd"><pre>ros2 run sign_detect sign_detect</pre></div></div><div class="card" id="c-5"><h3>터미널 5 (o = 장애물 미션, Space = 출발)</h3><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div></div></section></div><div class="deck" data-deck="d" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 실행</p><h2><span class="ch-num">09</span> D 미션 · 학습</h2><p class="ch-blurb">조향은 모델, 정지선과 차로 변경 판단은 lane_trace.</p></header><div class="card" id="d-map"><h3>켜지는 것 (흐린 것은 끔)</h3><div class="dia"><svg viewBox="0 0 960 440" role="img" aria-label="센서에서 아두이노까지 신호 흐름"><defs><marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="context-stroke"/></marker></defs><text x="10" y="18" class="col">센서·입력</text><text x="200" y="18" class="col">인지</text><text x="480" y="18" class="col">판단</text><text x="650" y="18" class="col">전달</text><text x="820" y="18" class="col">차</text><g class="nd sensor"><rect x="10" y="40" width="130" height="52" rx="8"/><text x="75.0" y="62" class="n">차선 카메라</text><text x="75.0" y="80" class="s">/dev/cam_lane</text></g><g class="nd sensor"><rect x="10" y="180" width="130" height="52" rx="8"/><text x="75.0" y="202" class="n">라이다</text><text x="75.0" y="220" class="s">/scan</text></g><g class="nd sensor"><rect x="10" y="260" width="130" height="52" rx="8"/><text x="75.0" y="282" class="n">신호등 카메라</text><text x="75.0" y="300" class="s">/dev/cam_front</text></g><g class="nd sensor"><rect x="10" y="360" width="130" height="52" rx="8"/><text x="75.0" y="382" class="n">조이스틱·키보드</text><text x="75.0" y="400" class="s">/joy</text></g><g class="nd see"><rect x="200" y="40" width="150" height="52" rx="8"/><text x="275.0" y="62" class="n">lane_trace</text><text x="275.0" y="80" class="s">차선·정지선</text></g><g class="nd see"><rect x="200" y="110" width="150" height="52" rx="8"/><text x="275.0" y="132" class="n">steer_net</text><text x="275.0" y="150" class="s">학습 조향</text></g><g class="nd see"><rect x="200" y="180" width="150" height="52" rx="8"/><text x="275.0" y="202" class="n">obs_evade</text><text x="275.0" y="220" class="s">장애물 회피</text></g><g class="nd see"><rect x="200" y="260" width="150" height="52" rx="8"/><text x="275.0" y="282" class="n">sign_detect</text><text x="275.0" y="300" class="s">신호등 인식</text></g><g class="nd see"><rect x="200" y="360" width="150" height="52" rx="8"/><text x="275.0" y="382" class="n">joy_to_twist</text><text x="275.0" y="400" class="s">수동 명령</text></g><g class="nd judge"><rect x="480" y="160" width="130" height="52" rx="8"/><text x="545.0" y="182" class="n">decision_auto</text><text x="545.0" y="200" class="s">하나를 고름</text></g><g class="nd out"><rect x="650" y="260" width="120" height="52" rx="8"/><text x="710.0" y="282" class="n">cmd_mux</text><text x="710.0" y="300" class="s">자동 / 수동</text></g><g class="nd out"><rect x="820" y="260" width="130" height="52" rx="8"/><text x="885.0" y="282" class="n">serial_sender</text><text x="885.0" y="300" class="s">USB 전송</text></g><g class="nd car"><rect x="820" y="360" width="130" height="52" rx="8"/><text x="885.0" y="382" class="n">아두이노</text><text x="885.0" y="400" class="s">모터·조향</text></g><g class="ar "><path d="M140,66 L200,66" marker-end="url(#ahd)"/></g><g class="ar "><path d="M140,66 L168,66 L168,136 L200,136" marker-end="url(#ahd)"/></g><g class="ar "><path d="M140,206 L200,206" marker-end="url(#ahd)"/></g><g class="ar "><path d="M140,286 L200,286" marker-end="url(#ahd)"/></g><g class="ar "><path d="M140,386 L200,386" marker-end="url(#ahd)"/></g><g class="ar "><path d="M350,136 L440,136 L440,172 L480,172" marker-end="url(#ahd)"/><text x="362" y="130">/cmd_lane</text></g><g class="ar "><path d="M350,80 L462,80 L462,188 L480,188" marker-end="url(#ahd)"/><text x="354" y="98">/stop_line_y</text></g><g class="ar "><path d="M350,206 L480,206" marker-end="url(#ahd)"/><text x="362" y="200">/cmd_obs</text></g><g class="ar "><path d="M350,286 L545,286 L545,212" marker-end="url(#ahd)"/><text x="362" y="280">/light_stop · /light_green</text></g><g class="ar "><path d="M610,186 L710,186 L710,260" marker-end="url(#ahd)"/><text x="620" y="180">/cmd_auto</text></g><g class="ar "><path d="M350,386 L710,386 L710,312" marker-end="url(#ahd)"/><text x="362" y="380">/cmd_manual</text></g><g class="ar "><path d="M770,286 L820,286" marker-end="url(#ahd)"/><text x="768" y="252">/cmd_out</text></g><g class="ar "><path d="M885,312 L885,360" marker-end="url(#ahd)"/></g></svg></div></div><div class="card" id="d-before"><h3>시작 전에</h3><div class="warn"><b>처음에는 바퀴를 바닥에서 띄우고</b> 실행합니다. 켠 직후는 정지 모드입니다. <code>key_control</code> 창에서 <b>Space</b>로 출발, 달리는 중 <b>아무 키</b>로 정지.</div>
+<p>칸마다 <b>터미널을 하나씩 새로 열어</b> 위에서부터 실행합니다. 다른 구성으로 바꿀 때는 모두 <code>Ctrl+C</code>로 끄고 시작합니다.</p>
 
-<h3>A. 시간 측정 · 규칙 기반</h3>
-<div class="t">터미널 1</div><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=time_trial</pre></div>
-<div class="t">터미널 2</div><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG</pre></div>
-<div class="t">터미널 3 (출발·정지)</div><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div>
-
-<h3>B. 시간 측정 · 학습 기반</h3>
-<p><code>lane_trace</code>는 <b>켜지 않습니다</b>.</p>
-<div class="t">터미널 1</div><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=time_trial</pre></div>
-<div class="t">터미널 2</div><div class="cmd"><pre>ros2 run steer_net steer_net --ros-args --params-file $NET</pre></div>
-<div class="t">터미널 3</div><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div>
-
-<h3>C. 미션(장애물·신호등) · 규칙 기반</h3>
-<div class="t">터미널 1</div><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=mission</pre></div>
-<div class="t">터미널 2</div><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG</pre></div>
-<div class="t">터미널 3</div><div class="cmd"><pre>ros2 run obs_evade obs_evade --ros-args --params-file $CFG</pre></div>
-<div class="t">터미널 4</div><div class="cmd"><pre>ros2 run sign_detect sign_detect</pre></div>
-<div class="t">터미널 5 (o = 장애물 미션, Space = 출발)</div><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div>
-
-<h3>D. 미션 · 학습 기반</h3>
-<p>C와 같고, <b>터미널 2를 아래처럼 바꾸고 터미널 6을 추가</b>합니다. 조향은 모델이, 정지선과 차로 변경 판단은 <code>lane_trace</code>가 맡습니다.</p>
-<div class="t">터미널 2 (끝의 -r 부분이 꼭 있어야 함)</div><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG -r /cmd_lane:=/cmd_lane_cv</pre></div>
-<div class="t">터미널 6</div><div class="cmd"><pre>ros2 run steer_net steer_net --ros-args --params-file $NET</pre></div>
-
-<h3>확인과 조정</h3>
-<div class="cmd"><pre>ros2 node list
+<p>조향은 학습 모델이, 정지선과 차로 변경 판단은 <code>lane_trace</code>가 맡습니다. 터미널 2의 끝 <code>-r</code> 부분이 C 구성과 다른 점입니다.</p></div><div class="card" id="d-1"><h3>터미널 1</h3><div class="cmd"><pre>ros2 launch s1_stack s1_stack.launch.py mode:=mission</pre></div></div><div class="card" id="d-2"><h3>터미널 2 (끝의 -r 부분이 꼭 있어야 함)</h3><div class="cmd"><pre>ros2 run lane_trace lane_trace --ros-args --params-file $CFG -r /cmd_lane:=/cmd_lane_cv</pre></div></div><div class="card" id="d-3"><h3>터미널 3</h3><div class="cmd"><pre>ros2 run obs_evade obs_evade --ros-args --params-file $CFG</pre></div></div><div class="card" id="d-4"><h3>터미널 4</h3><div class="cmd"><pre>ros2 run sign_detect sign_detect</pre></div></div><div class="card" id="d-5"><h3>터미널 5 (o = 장애물 미션, Space = 출발)</h3><div class="cmd"><pre>ros2 run s1_stack key_control</pre></div></div><div class="card" id="d-6"><h3>터미널 6 (학습 모델)</h3><div class="cmd"><pre>ros2 run steer_net steer_net --ros-args --params-file $NET</pre></div></div></section></div><div class="deck" data-deck="tune" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 실행</p><h2><span class="ch-num">10</span> 확인과 조정</h2><p class="ch-blurb">노드가 도는지 보고 속도와 조향을 맞춥니다.</p></header><div class="card" id="tune-cmd"><h3>확인·조정 명령</h3><div class="cmd"><pre>ros2 node list
 ros2 topic info /cmd_lane        # Publisher count: 1 이어야 함
 ros2 topic hz /cam_lane/image_raw
 python3 ~/s1_ws/src/S1/scripts/net_tools/net_watch.py      # 학습 모델 상태·계산 시간
 ros2 param set /serial_sender th_scale 450                 # 속도
 ros2 param set /steer_net stn_per_unit 43.6                # 학습 모델의 조향 세기</pre></div>
-<p><b>학습 기반의 카메라 맞추기</b>: 직선 구간 2차로 가운데에 차를 세우고, <code>net_watch</code>의 차선 값이 <b>x 550, 각 1.11 rad</b> 근처가 되도록 차선 카메라를 조절합니다. 모델이 '왼쪽'이라 할 때 바퀴가 오른쪽으로 꺾이면 <code>steer_net.yaml</code>의 <code>invert_steer: true</code>.</p>
-
-<h3>15~17장 실습을 실차용 코드(r32)로 할 때</h3>
-<div class="warn">슬라이드처럼 <code>decision_auto</code>만 따로 켜면 r32에서는 <code>GUARD STOP: no /parking_enable</code>이 뜨고 차가 움직이지 않습니다. 실습에서는 명령 끝에 <code>-p parking_enable_timeout_s:=0.0</code>을 붙입니다. 이러면 안전 정지 일부가 꺼지므로 <b>시뮬레이션 실습에서만</b> 쓰고 실차 주행에는 붙이지 않습니다.</div>
-<div class="cmd"><pre>ros2 run s1_stack decision_auto --ros-args --params-file $CFG -p parking_enable_timeout_s:=0.0</pre></div>
-<p>15장의 <code>decision_scenario.py</code>도 위 명령을 <b>먼저</b> 켜 두어야 합니다.</p>
-
-<h2 id="stop">7. 정지하는 방법</h2>
-<ol>
-<li><code>key_control</code> 창에서 아무 키 (창이 선택되어 있어야 함)</li>
-<li>조이스틱 <b>Y</b></li>
-<li>전원 끄기 (멀티탭 스위치·배터리)</li>
-</ol>
-<p>고장으로 멈췄거나 <code>decision_auto</code>를 다시 켰으면 <b>정지(Y) → 자동(A 또는 Space)</b> 순서로 다시 출발합니다.</p>
-
-<h2 id="fix">8. 문제 해결</h2>
-<div class="wrap"><table>
+</div><div class="card" id="tune-cam"><h3>학습 기반 카메라 맞추기</h3><p><b>학습 기반의 카메라 맞추기</b>: 직선 구간 2차로 가운데에 차를 세우고, <code>net_watch</code>의 차선 값이 <b>x 550, 각 1.11 rad</b> 근처가 되도록 차선 카메라를 조절합니다. 모델이 '왼쪽'이라 할 때 바퀴가 오른쪽으로 꺾이면 <code>steer_net.yaml</code>의 <code>invert_steer: true</code>.</p></div></section></div><div class="deck" data-deck="stop" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 참고</p><h2><span class="ch-num">11</span> 정지</h2><p class="ch-blurb">세 가지 방법과 다시 출발하는 순서.</p></header><div class="card" id="stop-how"><h3>정지하는 방법</h3><ol class="steps"><li><code>key_control</code> 창에서 아무 키</li><li>조이스틱 <b>Y</b></li><li>전원 끄기</li></ol><p><code>key_control</code> 창이 선택되어 있어야 키가 먹습니다. 전원은 멀티탭 스위치나 배터리입니다.</p></div><div class="card" id="stop-again"><h3>다시 출발</h3><p>고장으로 멈췄거나 <code>decision_auto</code>를 다시 켰을 때:</p><ol class="steps"><li>정지 (Y)</li><li>자동 (A 또는 Space)</li><li>출발</li></ol></div></section></div><div class="deck" data-deck="fix" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 참고</p><h2><span class="ch-num">12</span> 문제 해결</h2><p class="ch-blurb">증상별로 확인할 것.</p></header><div class="card" id="fix-table"><h3>증상</h3><div class="wrap"><table>
 <tr><th>증상</th><th>확인할 것</th></tr>
 <tr><td><code>Package '...' not found</code></td><td>새 터미널에서 <code>source ~/s1_ws/install/setup.bash</code>, 빌드했는지 확인</td></tr>
 <tr><td><code>STALE INPUT - STOPPING</code></td><td>필요한 입력(차선·라이다 등)이 안 옴. <code>ros2 node list</code>로 꺼진 노드 확인</td></tr>
@@ -167,19 +504,39 @@ ros2 param set /steer_net stn_per_unit 43.6                # 학습 모델의 �
 <tr><td>steer_net: <code>model ... ms (&gt; 100)</code> 반복</td><td>계산이 밀림. 다른 프로그램을 끄기. 계속되면 학습 기반 주행을 하지 않는 것이 안전</td></tr>
 <tr><td>빨간불에 안 섬(D 구성)</td><td><code>lane_trace</code>와 <code>sign_detect</code>가 켜져 있는지</td></tr>
 <tr><td>핸들이 안 움직임</td><td>아두이노 USB, 모드가 자동인지(Space/A)</td></tr>
-</table></div>
-
-<h2 id="model">9. 모델 비교 (시뮬레이션, D 구성)</h2>
-<div class="wrap"><table>
+</table></div></div></section></div><div class="deck" data-deck="lab" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 참고</p><h2><span class="ch-num">13</span> 15~17장 실습</h2><p class="ch-blurb">실차용 코드(r32)로 시뮬레이션 실습을 할 때.</p></header><div class="card" id="lab-guard"><h3>판단 노드 옵션</h3><div class="warn">슬라이드처럼 <code>decision_auto</code>만 따로 켜면 r32에서는 <code>GUARD STOP: no /parking_enable</code>이 뜨고 차가 움직이지 않습니다. 실습에서는 명령 끝에 <code>-p parking_enable_timeout_s:=0.0</code>을 붙입니다. 이러면 안전 정지 일부가 꺼지므로 <b>시뮬레이션 실습에서만</b> 쓰고 실차 주행에는 붙이지 않습니다.</div>
+<div class="cmd"><pre>ros2 run s1_stack decision_auto --ros-args --params-file $CFG -p parking_enable_timeout_s:=0.0</pre></div>
+<p>15장의 <code>decision_scenario.py</code>도 위 명령을 <b>먼저</b> 켜 두어야 합니다.</p></div></section></div><div class="deck" data-deck="model" hidden><section class="chapter"><header class="ch-head"><p class="eyebrow">S1 캠프 · 참고</p><h2><span class="ch-num">14</span> 모델 비교</h2><p class="ch-blurb">시뮬레이션, D 구성.</p></header><div class="card" id="model-table"><h3>결과</h3><div class="wrap"><table>
 <tr><th>모델</th><th>장애물 3대</th><th>계산 시간(중앙값)</th><th>시험 횟수</th></tr>
 <tr><td><b>best_ss (설치되는 것)</b></td><td>모두 통과</td><td>약 37 ms</td><td>단독 2회</td></tr>
 <tr><td>best_f</td><td>3번째에 충돌</td><td>31 ms</td><td>1회</td></tr>
 <tr><td>best_res</td><td>3번째에 충돌</td><td>145 ms</td><td>1회</td></tr>
 </table></div>
-<p class="mut">그려 만든 직선 도로 영상의 결과입니다. 실제 트랙·커브·햇빛에서의 성능은 알 수 없습니다. best_ss도 다른 시뮬레이션과 동시에 돌려 계산이 느려졌을 때는 3번째 장애물에 부딪혔습니다.</p>
-</main>
+<p class="mut">그려 만든 직선 도로 영상의 결과입니다. 실제 트랙·커브·햇빛에서의 성능은 알 수 없습니다. best_ss도 다른 시뮬레이션과 동시에 돌려 계산이 느려졌을 때는 3번째 장애물에 부딪혔습니다.</p></div></section></div></main></div>
 <script>
-document.querySelectorAll('.cmd').forEach(d=>{const b=document.createElement('button');b.textContent='복사';b.onclick=()=>navigator.clipboard.writeText(d.querySelector('pre').textContent).then(()=>{b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1500)},()=>b.textContent='직접 선택');d.appendChild(b)})
+(function(){
+var $=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var q=document.getElementById('q'),qn=document.getElementById('qn'),layout=document.querySelector('.layout'),cur='home';
+function deck(k){cur=k;
+ var tab=document.querySelector('.tab[data-deck="'+k+'"]'),g=tab.dataset.g;
+ $('.deck,.toc-deck').forEach(function(d){d.hidden=d.dataset.deck!==k});
+ $('.tab').forEach(function(t){t.hidden=t.dataset.g!==g;t.setAttribute('aria-selected',t===tab)});
+ $('.gb').forEach(function(b){b.setAttribute('aria-selected',b.dataset.grp===g)});
+ layout.classList.toggle('home',k==='home');document.querySelector('.toc').hidden=k==='home';
+ q.value='';filter();}
+function filter(){var v=q.value.trim().toLowerCase(),n=0;
+ $('.deck[data-deck="'+cur+'"] .card').forEach(function(c){var hit=!v||c.textContent.toLowerCase().indexOf(v)>=0;c.hidden=!hit;if(hit)n++});
+ qn.textContent=v?n+'곳':'';}
+function route(){var id=location.hash.slice(1),el=id&&document.getElementById(id);
+ var d=el&&el.closest('.deck');
+ if(d){deck(d.dataset.deck);el.scrollIntoView();return}
+ deck(document.querySelector('.tab[data-deck="'+id+'"]')?id:'home');scrollTo(0,0)}
+$('.tab').forEach(function(t){t.onclick=function(){location.hash=t.dataset.deck}});
+$('.gb').forEach(function(b){b.onclick=function(){location.hash=document.querySelector('.tab[data-g="'+b.dataset.grp+'"]').dataset.deck}});
+q.oninput=filter;addEventListener('hashchange',route);
+$('.cmd').forEach(function(d){var b=document.createElement('button');b.textContent='복사';b.onclick=function(){navigator.clipboard.writeText(d.querySelector('pre').textContent).then(function(){b.textContent='복사됨';setTimeout(function(){b.textContent='복사'},1500)},function(){b.textContent='직접 선택'})};d.appendChild(b)});
+route();
+})();
 </script>
 </body>
 </html>

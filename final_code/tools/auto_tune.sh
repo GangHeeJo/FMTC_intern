@@ -1,10 +1,10 @@
 #!/bin/bash
 # 차량 자동 튜닝 한 번에: 장치 점검 -> 조향 센서 보정 3회 -> 카메라 확인 -> 실제 주행 시험(자동 녹화, 자동 정지) -> 점수 비교 -> 이 차용 yaml 저장
-# 사용: ~/s1_final/tools/auto_tune.sh [주행초=20]
+# 사용: ~/s1_final/tools/auto_tune.sh [주행초=10]
 # 차가 움직인다: 옆에 사람, 직선 차로 정면에 세우고 앞 3 m 비움. 주행 중 Ctrl+C = 즉시 정지. 배터리는 만충 가정.
 # 3b: calib_guide.py 가 이 자리에서 조향이 0이 되도록 guide_x_v3/guide_vp_v3 를 맞춤.
 # 1단계: min_bottom_v3 110/130/150 비교. 2단계: 1단계 최고값에서 조향 게인 x0.8/x1.0/x1.2 비교.
-T=${1:-20}
+T=${1:-10}
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
 D=~/s1_final; BASE=$D/front_final.yaml

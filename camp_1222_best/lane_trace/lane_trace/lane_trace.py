@@ -438,6 +438,8 @@ def lane_detect_v3(image, guide_x, guide_vp, a_rad, b_rad, l_min, s_max, open_k,
     k_side = fits['R'][0] if 'R' in fits else -fits['L'][0]
     last_metrics.update({'slope_avg': float(np.arctan2(1.0, k_side)), 'x_value': float(x_c), 'x_vp': float(x_vp),
                          'sides': ''.join(sorted(fits)), 'l_min': l_min})
+    if 'L' in fits and 'R' in fits:  # 카메라 보정용(calib_guide.py): 소실점 높이와 y_eval에서의 차로 폭
+        last_metrics['y_vp'] = float(y_vp); last_metrics['width'] = float(at(fits['R'], y_eval) - at(fits['L'], y_eval))
     # +rad = 오른쪽: 중앙이 기준보다 오른쪽(차가 왼쪽으로 밀림) / 소실점이 오른쪽(차가 왼쪽을 봄)이면 오른쪽으로
     if y_look is None:
         steering_rad = b_rad * (x_c - guide_x) + a_rad * (x_vp - guide_vp)

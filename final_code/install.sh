@@ -2,7 +2,6 @@
 # 이 한 줄이면 설치부터 카메라 확인, 자동 튜닝까지 끝까지 진행:
 #   curl -sL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/install.sh | bash
 # 설치만 하려면 앞에 S1_NORUN=1 을 붙임. 기존 ~/s1_final 은 ~/s1_final_백업_시각 으로 옮기고, 이 차의 튜닝 결과·카메라 기준 사진은 새 폴더로 가져옴.
-[ -n "$SSH_CONNECTION" ] && { echo "[중단] ssh로 접속한 터미널입니다. 카메라 창과 주행 안전 때문에 차 노트북 앞에서 직접 실행하세요."; exit 1; }
 set -e
 trap 'echo "[실패] 설치 중 오류. 인터넷 연결 확인 후 같은 명령을 다시 실행하세요."' ERR
 T=$(mktemp -d); git clone -q --depth 1 -b 1221 https://github.com/GangHeeJo/FMTC_intern.git "$T/r"

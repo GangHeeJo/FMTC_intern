@@ -1,0 +1,48 @@
+joy_to_twist:
+  ros__parameters:
+    # v2.1 (2026-10-21): S1 Xbox 호환 유선 패드 기준 (현장 기록 10/11, 10/16).
+    # 기존 0/3은 다른 컨트롤러 기준이라, 이 패드에서는 오른쪽 스틱을 옆으로 밀면 최고 속도로 출발함.
+    axis_steer: 3          # 오른쪽 스틱 좌우 (왼쪽 +)
+    axis_drive: 1          # 왼쪽 스틱 상하 (위 +)
+    steer_deadzone: 0.15
+    drive_threshold: 0.10
+    stn_scale: 1000.0
+    invert_steer: false
+    invert_drive: false
+    publish_rate_hz: 20.0
+
+cmd_mux:
+  ros__parameters:
+    btn_auto: 0
+    btn_manual: 1
+    btn_stop: 3
+    initial_mode: 2
+    manual_timeout_s: 0.5
+    auto_timeout_s: 0.3
+    switch_stop_s: 0.2
+
+serial_sender:
+  ros__parameters:
+    port: '/dev/arduino_mega'
+    baud: 115200
+    th_threshold: 0.05
+    # v2.1: 실습 기본값 450 (현장 기록 10/11: 450까지 확인, 600은 조향이 못 따라가 트랙 이탈).
+    # 1000 = PWM 180(펌웨어 상한). 올릴 때는 50씩, 실행 중 변경: ros2 param set /serial_sender th_scale <값>
+    th_scale: 450
+    stn_max: 1000
+    stn_deadzone: 50
+    calib_lock_s: 6.0
+    calib_cmd: 'CAL:START'
+
+joy_node:
+  ros__parameters:
+    autorepeat_rate: 30.0
+    coalesce_interval_ms: 1
+    deadzone: 0.05
+    
+sllidar_node:
+  ros__parameters:
+    channel_type: 'serial'
+    serial_port: '/dev/rplidar'
+    serial_baudrate: 256000         # 115200 or 256000
+    frame_id: 'laser'

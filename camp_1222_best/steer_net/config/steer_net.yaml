@@ -1,0 +1,57 @@
+# 학습된 조향 모델로 달리는 시간 측정 경기 설정. lane_trace 대신 steer_net을 켠다.
+#   ros2 launch s1_stack s1_stack.launch.py mode:=time_trial
+#   ros2 run steer_net steer_net --ros-args --params-file ~/s1_ws/src/S1/steer_net/config/steer_net.yaml
+#   ros2 run s1_stack key_control
+#   python3 ~/s1_ws/src/S1/scripts/match_tools/match_check.py --mode time_trial --driver net
+# lane_trace, sign_detect, obs_evade는 켜지 않는다. lane_trace를 함께 켜면 steer_net이 속도 0을 내고 오류를 알린다.
+#
+# 전제: 차선 카메라를 2024년 모델을 학습할 때와 같은 위치·각도로 단다. 이 전제가 맞는지는 실차에서 확인한다.
+
+steer_net:
+  ros__parameters:
+    model_path: ''              # 비워 두면 패키지의 model/best_ss.onnx
+    backend: 'auto'             # auto | onnxruntime | opencv. onnxruntime이 없으면 opencv(느림)
+    threads: 2                  # 모델 계산에 쓰는 CPU 수. 노트북의 남는 코어 수보다 크게 잡으면 오히려 느려진다
+    image_topic: '/cam_lane/image_raw'
+    # 속도 = linear_speed × serial_sender의 th_scale(mode_time_trial.yaml: 450). 속도는 22장처럼 th_scale로 올린다.
+    linear_speed: 1.0
+    # 조향 1단위를 STN 몇으로 보낼지. 모델의 조향은 −16…+16이고, 이 값이 바퀴 각으로 얼마였는지는 2024년 펌웨어가
+    # 정했는데 그 펌웨어가 남아 있지 않다. 43.6은 '1단위 = 1°'라고 가정하고 lane_trace와 같은 환산(1 rad = 2500 STN)을
+    # 쓴 값이다: 2500 × π ÷ 180 = 43.6. 이때 한쪽 끝 16단위 = STN 698로, lane_trace가 이 차에서 쓰는 최대(750)보다 작다.
+    # 실차 시험 5에서 커브를 돌지 못하면 올리고, 좌우로 크게 흔들리면 내린다(한 번에 5씩).
+    # 실행 중 바꾸기: ros2 param set /steer_net stn_per_unit <값>
+    stn_per_unit: 30.0
+    stn_max: 1000.0
+    invert_steer: false         # 바퀴가 반대로 꺾이면 true(실차 시험 4)
+    lane_assist: true           # 오른쪽 차선 보정(2024년 코드와 같음). 모델만으로 달리려면 false
+    image_shift_px: 30.0        # 모델에 넣는 영상을 가로로 옮김(px, + = 오른쪽). 차가 왼쪽에 붙으면 +, 오른쪽에 붙으면 −
+    # 두 위치 보기(2026-12-22 team3): 14:10·14:17·14:19 차선 기반 주행을 기준으로 맞춘 값. 카메라가 기준 각도(보닛 중심 x 418, 윗부분 y 311)일 때의 값. 재학습은 하지 않음.
+    # 켜져 있으면 위의 stn_per_unit, lane_assist, image_shift_px는 쓰지 않는다. 예전 방식으로 돌아가려면 false
+    dual_view: true
+    dual_dy: 50.0               # 영상을 아래로 옮기는 px. 카메라 높이·각도가 바뀌면 다시 맞춰야 함
+    dual_dx_left: -120.0        # 왼쪽 커브를 판단할 때 옮기는 px(− = 왼쪽)
+    dual_dx_right: -20.0        # 오른쪽 커브를 판단할 때 옮기는 px
+    dual_gain_left: 650.0       # 왼쪽 최대 조향(STN). 왼쪽으로 덜 꺾이면 올림
+    dual_gain_right: 600.0      # 오른쪽 최대 조향(STN). 오른쪽으로 덜 꺾이면 올림
+    dual_tau_s: 0.5             # 조향을 늦추는 시간(초). 커브 끝에서 일찍 풀면 올리고, 좌우로 흔들리면 내림
+    # 커브 감속(2026-12-22 team3): 조향을 크게 꺾을수록 속도를 낮춘다. 켜면 linear_speed는 쓰지 않는다
+    # 실제 속도 = 아래 값 × th_scale. th_scale 1000이면 0.7 = 700
+    curve_slow: true
+    speed_straight: 0.6         # 직선 속도(0~1)
+    speed_curve: 0.6           # 커브 속도(0~1)
+    speed_stn_low: 200.0        # 조향(STN)이 이보다 작으면 직선 속도
+    speed_stn_high: 400.0       # 조향(STN)이 이보다 크면 커브 속도
+    speed_up_s: 1.0             # 커브 속도에서 직선 속도로 올리는 데 걸리는 시간(초). 줄일 때는 바로
+    # 차선 가운데 보정(2026-12-22 team3): 모델은 차선 안에서 치우친 것을 모르므로 lane_trace가 본 차선 가운데 쪽으로 당긴다.
+    # lane_trace를 /cmd_lane 대신 /lane_ref로 켜야 한다(그냥 켜면 steer_net이 멈춘다):
+    #   ros2 run lane_trace lane_trace --ros-args -r /cmd_lane:=/lane_ref --params-file <front_1222_team3.yaml>
+    # 끄려면 false. 차선을 못 보거나 1차선·회피 중이면 저절로 모델만으로 달린다
+    lane_center: true
+    lane_center_weight: 0.6     # 0 = 모델만, 1 = 차선만. 선에 붙으면 올리고 좌우로 흔들리면 내림
+    lane_center_max: 450.0      # 보정 한도(STN)
+    lane_center_tau_s: 0.2
+    lane_center_hold_s: 0.5     # 차선을 놓쳐도 마지막 값을 이 시간만큼 더 씀
+    lane_center_s_guard: 0.1    # 점선이 이보다 오른쪽으로 꺾이면(S자) 왼쪽 보정 안 함. 9 = 이것과 횡단보도·점선·실선 조건 모두 끔
+    image_timeout_s: 0.3        # 영상이 이 시간 넘게 끊기면 속도 0
+    rate_hz: 30.0
+    slow_infer_ms: 100.0

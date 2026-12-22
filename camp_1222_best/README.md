@@ -1,14 +1,12 @@
-# S1 1222 최적 설정 (fmtc01, 우리 차)
-3조 코드(team3-1222: lane_trace, obs_evade, steer_net, s1_stack) + 우리 차 값 `front_1222_fmtc01_best.yaml`.
+# S1 1222 패키지 (3조 코드 원본 그대로 + 자동 튜닝 도구)
+`lane_trace`, `obs_evade`, `steer_net`, `s1_stack`, `front_1222_team3.yaml`은 **3조 원본과 완전히 같습니다(수정 없음).**
+우리가 추가한 것은 `tools/`(auto_tune.sh, calib_guide.py, tune_drive.py, tune_score.py, tune_offline.py), `scripts/lane_tuning/`(cam_align), 시작·종료 스크립트뿐입니다.
+차마다 달라지는 값(`min_bottom_v3`, 조향 게인, 카메라 기준값)은 `tools/auto_tune.sh`가 그 차에서 재서 `front_(호스트)_tuned.yaml`로 따로 저장합니다.
 
-| 값 | 3조 원본 | 이 설정 | 이유 |
+`fmtc01_참고/front_1222_fmtc01_best.yaml`은 우리 차(fmtc01)를 로스백으로 맞춘 값입니다(참고용, 실차 미검증).
+
+| 값 | 3조 원본 | 우리 차 참고값 | 이유 |
 |---|---|---|---|
-| guide_x_v3 / guide_vp_v3 | 430 / 430 | 같음 | 카메라를 기준 화면에 맞춘 뒤의 값. 우리 옛 값 259/296은 어떤 장면에서도 +750(왼쪽 최대)로 포화 |
-| roi_bot_v3 | 303 | 같음 | 보닛 위까지만 봄 |
-| min_bottom_v3 | 150 | **130** | 100은 오른쪽 위 풀밭선을 차선으로 잡아 오른쪽 포화. 150은 우리 카메라에서 차선 놓침이 더 많음 |
-| a_rad_v3 / b_rad_v3 | 0.002 / 0.004 | **0.0013 / 0.0026** | 같은 코드로 우리 차에서 조향이 +687/-15/+372로 흔들려 낮춤 |
-| steer_max_v3 | 0.3 | **0.4** | 오른쪽 커브에서 -750이 모자랐음(실차 효과 미검증) |
-| th_scale (mission yaml) | - | 450 | 1000은 차선 유지 못함 |
-
-사용 전 확인: `grep CALIB ~/s1_logs/launch.log | tail -5` 에서 val_mid 714~727. 아니면 아두이노 USB를 뺐다 꽂음.
-`start_best.sh` 는 `~/s1_t3/` 에 이 폴더를 복사한 뒤 사용. 사용하면 안 되는 것: `start_s1.sh`(front_1019.yaml).
+| min_bottom_v3 | 150 | 130 | 우리 카메라에서 150은 차선 놓침이 더 많았음(로스백) |
+| a_rad_v3 / b_rad_v3 | 0.002 / 0.004 | 0.0013 / 0.0026 | 우리 차에서 조향이 흔들려 낮춤 |
+| steer_max_v3 | 0.3 | 0.4 | 오른쪽 커브에서 모자랐음(실차 효과 미검증) |

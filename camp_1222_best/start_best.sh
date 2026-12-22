@@ -1,9 +1,9 @@
 #!/bin/bash
-# 우리 차(fmtc01) 최적 설정으로 시작: 3조 코드(~/s1_t3) + front_1222_fmtc01_best.yaml. 끄기: ~/stop_s1.sh
+# 3조 원본 설정으로 시작(코드·yaml 수정 없음). 끄기: ~/stop_s1.sh
 # 설치: 이 폴더 전체를 차 노트북 ~/s1_t3/ 로 복사 (lane_trace, obs_evade, steer_net, s1_stack, yaml)
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
 export ROS_DOMAIN_ID=62
-CFG=~/s1_t3/front_1222_fmtc01_best.yaml
+CFG=~/s1_t3/front_1222_team3.yaml
 if ps -eo args | grep -qE "[l]aunch s1_stack|[l]ane_trace"; then echo "이미 켜져 있음. ~/stop_s1.sh 먼저"; exit 1; fi
 mkdir -p ~/s1_logs
 ros2 launch s1_stack s1_stack.launch.py mode:=mission > ~/s1_logs/launch.log 2>&1 &

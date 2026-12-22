@@ -7,7 +7,7 @@
 T=${1:-20}
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
-D=~/s1_t3; BASE=$D/front_1222_fmtc01_best.yaml
+D=~/s1_t3; BASE=$D/front_1222_team3.yaml
 OUT=~/tune_$(hostname)_$(date +%m%d_%H%M); mkdir -p $OUT ~/s1_logs
 say(){ echo; echo "=== $* ==="; }
 stopall(){ ~/stop_s1.sh >/dev/null 2>&1; sleep 2; }
@@ -36,7 +36,7 @@ echo "val_mid 폭 $spread (20 이하 안정)"; [ "$spread" -gt 20 ] && echo "경
 
 say "3. 카메라 확인"
 python3 $D/scripts/lane_tuning/cam_align.py --once $OUT/cam.png | tee $OUT/cam.txt
-if ! grep -qE "^(OK|MATCHED)" $OUT/cam.txt; then read -r -p "카메라가 기준과 어긋남($OUT/cam.png 확인). 맞춘 뒤 Enter, 그대로 진행하려면 Enter: " _; fi
+if ! grep -q "^OK" $OUT/cam.txt; then read -r -p "카메라가 기준과 어긋남($OUT/cam.png 확인). 맞춘 뒤 Enter, 그대로 진행하려면 Enter: " _; fi
 
 say "3b. 기준값 보정 (카메라가 3조와 달라도 조향이 한쪽으로 안 치우치게)"
 read -r -p "차를 직선 차로 가운데에, 차선과 나란히 정면으로 세우고 Enter (건너뛰기 s): " a

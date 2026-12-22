@@ -4,7 +4,14 @@
 # (측정은 주행 때와 같은 설정으로 해서, 이 자리에서 조향이 0이 되게 하는 값을 구함)
 # 사용: PYTHONPATH=~/s1_t3/lane_trace python3 calib_guide.py <yaml> [출력yaml]     (테스트: --img a.png b.png ... 로 사진 지정)
 import sys, re, time, inspect, numpy as np, cv2, yaml
-from lane_trace import lane_trace as mod
+# 3조 원본 코드는 건드리지 않고, 읽어 들일 때만 지표 2줄(소실점 높이, 차로 폭)을 끼워 넣음
+import importlib.util, types
+_o = importlib.util.find_spec('lane_trace.lane_trace').origin
+_src = open(_o, encoding='utf8').read()
+_k = "'sides': ''.join(sorted(fits)), 'l_min': l_min})"
+assert _k in _src, '검출기 코드가 예상과 다름'
+_src = _src.replace(_k, _k + "\n    if 'L' in fits and 'R' in fits:\n        last_metrics['y_vp'] = float(y_vp); last_metrics['width'] = float(at(fits['R'], y_eval) - at(fits['L'], y_eval))", 1)
+mod = types.ModuleType('lane_trace_calib'); mod.__file__ = _o; exec(compile(_src, _o, 'exec'), mod.__dict__)
 
 args = sys.argv[1:]; imgs = []
 if '--img' in args:

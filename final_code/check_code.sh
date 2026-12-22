@@ -4,7 +4,7 @@
 W=~/s1_ws/src/S1; [ -d $W ] || W=$(ls -d ~/s1_ws/src/* 2>/dev/null | head -1)
 bad=0
 for p in s1_stack sign_detect lane_trace obs_evade steer_net; do
-  [ -d $W/$p ] || { echo "  $p: 차에 없음"; [ $p = s1_stack -o $p = sign_detect ] && bad=1; continue; }
+  [ -d $W/$p ] || { case $p in s1_stack|sign_detect) echo "  $p: 차에 없음"; bad=1;; esac; continue; }   # lane_trace 등은 ~/s1_final 것을 직접 쓰므로 차에 없어도 정상
   d=$(diff -rq --exclude=__pycache__ --exclude='*.pyc' --exclude=build --exclude=install --exclude='*.pt' --exclude=test ~/s1_final/$p $W/$p 2>/dev/null | grep -v "^Only in $W/$p")
   if [ -n "$d" ]; then echo "  $p: 최종 코드와 다름"; echo "$d" | sed 's/^/     /' | head -5; case $p in s1_stack|sign_detect) bad=1;; esac; else echo "  $p: 같음"; fi
 done

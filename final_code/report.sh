@@ -14,6 +14,42 @@ f, n, step, st = sys.argv[1:5]
 try: d = json.load(open(f, encoding='utf8'))
 except Exception: d = {'team': int(n)}
 d['dev'] = ' '.join(n + ('O' if os.path.exists('/dev/' + p) else 'X') for n, p in [('아두이노', 'arduino_mega'), ('라이다', 'rplidar'), ('앞캠', 'cam_front'), ('차선캠', 'cam_lane')])
+try:
+    import glob, re, socket, subprocess
+    H = os.path.expanduser('~'); host = socket.gethostname()
+    dirs = sorted(glob.glob(H + '/tune_*'), key=os.path.getmtime)
+    det = {}
+    if dirs:
+        T = dirs[-1]; det['dir'] = os.path.basename(T)
+        def rd(n):
+            try: return open(T + '/' + n, encoding='utf8', errors='ignore').read().strip()
+            except Exception: return ''
+        c = [int(x) for x in rd('calib.txt').split() if x.lstrip('-').isdigit()]
+        if c: det['calib'] = c
+        m = re.match(r'(\S+)\s+dx\s*([+-]?\d+)\s+dy\s*([+-]?\d+)', rd('cam.txt'))
+        if m: det['cam'] = {'s': m.group(1), 'dx': int(m.group(2)), 'dy': int(m.group(3))}
+        tr = []
+        for ln in rd('scores.txt').splitlines():
+            p = ln.split()
+            if len(p) >= 5:
+                t = {'n': p[0], 'mb': p[1], 'a': p[2], 'b': p[3], 'sc': float(p[4])}
+                try:
+                    o = subprocess.run(['python3', H + '/s1_final/tools/tune_score.py'] + glob.glob(T + '/' + p[0] + '/*.db3'), capture_output=True, text=True, timeout=30).stdout
+                    q = re.search(r'차선놓침 (\d+)%.*조향포화 (\d+)%', o)
+                    if q: t['lost'] = int(q.group(1)); t['sat'] = int(q.group(2))
+                except Exception: pass
+                tr.append(t)
+        if tr: det['trials'] = tr
+    y = H + '/s1_final/front_' + host + '_tuned.yaml'
+    if os.path.exists(y):
+        s = open(y, encoding='utf8', errors='ignore').read(); pr = {}
+        for k in ('min_bottom_v3', 'a_rad_v3', 'b_rad_v3'):
+            q = re.search(r'^\s*' + k + r':\s*([0-9.]+)', s, re.M)
+            if q: pr[k] = q.group(1)
+        det['params'] = pr
+    d['detail'] = det
+except Exception:
+    pass
 d['step'] = step; d['status'] = st; d['step_time'] = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
 json.dump(d, open(f, 'w', encoding='utf8'), ensure_ascii=False)
 PY

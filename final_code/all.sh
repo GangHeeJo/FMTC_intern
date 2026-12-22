@@ -21,7 +21,4 @@ else
 fi
 echo; echo "=== 2/2 자동 튜닝 ==="
 $D/tools/auto_tune.sh 7 || { echo; echo "튜닝이 중간에 멈췄습니다. 위 메시지를 확인한 뒤 같은 명령을 다시 실행하세요."; exit 1; }
-echo; echo "=== 3/3 신호등 확인 (횡단보도 정지선 앞에서) ==="
-read -r -p "  -> 차를 횡단보도 정지선 앞으로 옮기고, 신호등이 빨강, 노랑, 초록으로 차례로 바뀌게 한 뒤 Enter (건너뛰기: s 입력 후 Enter): " a
-[ "$a" = s ] || $D/light.sh
 echo; echo "[OK] 전체 완료. 이제 평소 실행은: ~/s1_final/start_best.sh (튜닝 결과 자동 사용), 끄기: ~/stop_s1.sh"

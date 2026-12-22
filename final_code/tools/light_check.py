@@ -116,9 +116,12 @@ if __name__ == '__main__':
     gui = bool(os.environ.get('DISPLAY')) and not a.once; hist = []; t0 = time.time(); confs = {}
     def finish(code):
         print()
+        for c in (2, 3, 1):
+            v = sorted(confs.get(c, []))
+            print('%s불: %s' % (CLS[c], '못 봄(기준값 그대로)' if len(v) < 5 else '%d번 감지, 확신도 %.2f~%.2f' % (len(v), v[0], v[-1])))
         for k, v in recommend(confs, P).items(): print('RECOMMEND %s=%.2f' % (k, v))
         sys.exit(code)
-    while rclpy.ok() and time.time() - t0 < (25 if a.once else 1e9):
+    while rclpy.ok() and time.time() - t0 < (20 if a.once else 1e9):
         rclpy.spin_once(n, timeout_sec=0.1)
         if last['img'] is None: continue
         img = last['img']; last['img'] = None
@@ -131,7 +134,6 @@ if __name__ == '__main__':
             fr = draw(img, b, st, msg); cv2.putText(fr, {'정지(빨강/노랑)': 'sign_detect: STOP', '초록': 'sign_detect: GREEN', '신호 없음': 'sign_detect: no light'}.get(real().replace('실제 판단: ', ''), 'sign_detect: no reply'), (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 2)
             cv2.imshow('light_check (q: 닫기)', fr)
             if cv2.waitKey(1) & 0xFF == ord('q'): break
-        if a.once and len(hist) >= 10:
-            cv2.imwrite(a.once, draw(img, b, st, msg)); print(); print(stable, msg, '|', real()); finish(0)
+        if a.once: cv2.imwrite(a.once, draw(img, b, st, msg))
     if a.once and not hist: print(); print('NONE 앞 카메라 영상을 못 받음: /cam_front 연결 확인'); sys.exit(1)
     finish(0)

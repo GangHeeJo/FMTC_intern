@@ -32,6 +32,9 @@ setup(
         'cmd_mux = s1_stack.cmd_mux:main',
         'serial_sender = s1_stack.serial_sender:main',
         'decision_auto = s1_stack.decision_auto:main',
+        'park_mission = s1_stack.park_mission:main',
+        'mission_manager = s1_stack.mission_manager:main',
+        'key_control = s1_stack.key_control:main',
         ],
     },
 )

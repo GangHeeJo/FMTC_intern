@@ -5,6 +5,8 @@
 #   /light_stop, /cross_stop, /light_green (sign_detect) ─┼→ decision_auto → /cmd_auto, /crosswalk_active → cmd_mux
 #   /cmd_obs  (obs_evade)    ─┤
 #   /stop_line_y (lane_trace)─┘
+# 주차 미션(교재판 추가): /cmd_park(park_mission)가 park_timeout_s 안에 들어오면 다른 모든 판단보다 먼저 그대로 내보냄.
+#   park_mission은 주차 경기를 고른 경우에만 /cmd_park를 보내므로, 다른 경기에서는 아래 순서가 그대로임.
 # 우선순위: stop_line_mode=True면 1) 정지선 정지(cw_stop) > 2) 장애물 회피 > 3) 차선 추종.
 # stop_line_mode=False(기본값)면 1) 장애물 회피 > 2) 신호등/횡단보도 정지 > 3) 차선 추종 — 이 경로는
 # 10/19 gyungyoon 브랜치가 갈라질 당시의 순서를 그대로 둔 것(2026-10-20: main 단독 수정은 되돌림).
@@ -46,7 +48,12 @@ class MotionDecision(Node):
         # (bag_full_193634: 비스듬히 다가가며 y 256 → 301 다음 프레임부터 사라짐)
         self.declare_parameter('stop_line_near_y', 260.0)
         self.declare_parameter('cw_pass_s', 5.0)
+        # 주차 명령(/cmd_park)이 이 시간 안에 들어와야 유효(park_mission은 20Hz로 보냄)
+        self.declare_parameter('park_timeout_s', 0.2)
         gp = lambda n: self.get_parameter(n).value
+        self.park_timeout = float(gp('park_timeout_s'))
+        self.current_park_cmd = Twist()
+        self.last_park_time = None
         self.stop_line_mode = bool(gp('stop_line_mode'))
         self.stop_line_th = float(gp('stop_line_y'))
         self.stop_line_timeout = float(gp('stop_line_timeout_s'))
@@ -88,6 +95,8 @@ class MotionDecision(Node):
         
         # 추가: 장애물 회피 명령 구독 (stop_line_mode=False 기본값에서는 최우선, true면 정지선 다음)
         self.sub_obs = self.create_subscription(Twist, '/cmd_obs', self.obs_cb, 10)
+        # 추가(주차 미션): park_mission의 명령. 들어오는 동안은 최우선
+        self.sub_park = self.create_subscription(Twist, '/cmd_park', self.park_cb, 10)
 
         # Publisher: 최종 제어 명령
         self.pub_auto = self.create_publisher(Twist, '/cmd_auto', 10)
@@ -164,6 +173,10 @@ class MotionDecision(Node):
             self.cw_state = 'wait'
         return False
 
+    def park_cb(self, msg):
+        self.current_park_cmd = msg
+        self.last_park_time = self.get_clock().now().nanoseconds / 1e9
+
     # 추가: 장애물 회피 콜백
     def obs_cb(self, msg):
         self.current_obs_cmd = msg
@@ -177,6 +190,13 @@ class MotionDecision(Node):
         def fresh(received_at, timeout):
             """해당 토픽이 timeout초 이내에 수신됐는지(= 그 노드가 살아서 값을 계속 보내고 있는지)"""
             return received_at is not None and 0 <= current_time - received_at < timeout
+
+        # [우선순위 0, 주차 미션] 주차 명령이 살아 있으면 그대로 내보냄. 주차장에는 차선이 없으므로
+        # 차선 입력 확인(아래 안전장치)보다 먼저 본다. park_mission이 멈추면 0.2초 뒤 아래 판단으로 돌아감
+        if fresh(self.last_park_time, self.park_timeout):
+            self.get_logger().info('PRIORITY: PARKING', throttle_duration_sec=2.0)
+            self.pub_auto.publish(self.current_park_cmd)
+            return
 
         # [안전장치] 차선/신호 입력이 끊기거나 오래됐으면, 다른 판단 하지 말고 바로 정지
         # (require_signals=false면 신호등 카메라 없이 차선만으로도 테스트 가능)

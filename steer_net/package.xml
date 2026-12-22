@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>steer_net</name>
+  <version>0.1.0</version>
+  <description>학습된 조향 모델(2024년 race 패키지의 best_ss)로 /cmd_lane을 내는 노드. 시간 측정 경기에서 lane_trace 대신 켠다.</description>
+  <maintainer email="fmtc@todo.todo">fmtc</maintainer>
+  <license>TODO: License declaration</license>
+
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>cv_bridge</depend>
+  <depend>ament_index_python</depend>
+  <exec_depend>obs_evade</exec_depend>
+  <depend>python3-numpy</depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

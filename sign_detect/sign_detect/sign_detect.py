@@ -5,9 +5,11 @@
 # (stop_line_mode=true면 /light_stop·/light_green만 쓰고 /cross_stop은 안 씀 — decision_auto 참고).
 # CPU 추론이라 느릴 수 있음(코어 많이 먹음) — 실행 시 taskset으로 전용 코어를 따로 배정해서 씀.
 
+import time
+
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import QoSProfile, ReliabilityPolicy
 from ament_index_python.packages import get_package_share_directory
 from sensor_msgs.msg import Image
 from std_msgs.msg import Bool
@@ -35,11 +37,20 @@ class VisionPercept(Node):
         # 빨간·노란불 확신도 기준. 10/19 정지선 앞(앞 카메라): 켜진 불 0.91~0.92, 꺼진 신호등을 빨강·노랑으로 잘못 봄 0.21~0.46
         self.declare_parameter('light_conf', 0.3)
         self.light_conf = float(self.get_parameter('light_conf').value)
+        # 초록불 기준만 따로(0 = light_conf와 같음). 신호등이 화면 끝에 잘리면 켜진 초록불도 0.44~0.61로 나와 출발을 못 함(2026-12-22 18:17)
+        self.declare_parameter('green_conf', 0.0)
+        self.green_conf = float(self.get_parameter('green_conf').value) or self.light_conf
         self.debug_view = self.get_parameter('debug_view').get_parameter_value().bool_value
 
         self.model = YOLO(str(model_path))
         self.device = 'cuda' if torch.cuda.is_available() else 'cpu'
         self.model.to(self.device)
+        # GPU가 없으면 CPU를 8개까지 다 써서 조향(steer_net)이 초당 23번 → 10번으로 느려짐(2026-12-22 team3) → 개수와 초당 횟수를 제한
+        self.declare_parameter('cpu_threads', 0)      # 0 = 제한 안 함
+        self.declare_parameter('max_rate_hz', 0.0)    # 0 = 제한 안 함
+        self.cpu_threads = int(self.get_parameter('cpu_threads').value)
+        self.min_period = 1.0 / float(self.get_parameter('max_rate_hz').value) if self.get_parameter('max_rate_hz').value > 0 else 0.0
+        self.last_infer = 0.0
         self.bridge = CvBridge()
 
         # 안정성 향상을 위한 윈도우 필터 (5프레임 저장)
@@ -57,7 +68,8 @@ class VisionPercept(Node):
 
         # Pub/Sub
         self.sub_img = self.create_subscription(
-            Image, '/cam_front/image_raw', self.image_callback, qos_profile_sensor_data)
+            Image, '/cam_front/image_raw', self.image_callback,
+            QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT))   # 밀린 옛 영상 말고 최신 영상만
         
         self.pub_cross = self.create_publisher(Bool, 'cross_stop', 10)
         self.pub_light = self.create_publisher(Bool, 'light_stop', 10)
@@ -68,6 +80,12 @@ class VisionPercept(Node):
 
     def image_callback(self, msg):
         """카메라 프레임마다 호출: YOLO 추론 → 클래스별 판단 → 최근 5프레임 다수결로 최종 정지 여부 발행"""
+        now = time.monotonic()
+        if now - self.last_infer < self.min_period:
+            return
+        self.last_infer = now
+        if self.cpu_threads > 0 and torch.get_num_threads() != self.cpu_threads:
+            torch.set_num_threads(self.cpu_threads)   # ultralytics가 첫 추론 때 8로 되돌리므로 매번 확인
         cv_img = self.bridge.imgmsg_to_cv2(msg, desired_encoding='bgr8')
 
         # 추론 수행 (모델 클래스: 0=횡단보도, 1=초록불(무시), 2=빨간불, 3=노란불)
@@ -96,7 +114,7 @@ class VisionPercept(Node):
                     current_cw_detected = True
 
             # 초록불 (Green: 1). 크기 조건은 빨간불과 같음
-            elif cls == 1 and conf > self.light_conf:
+            elif cls == 1 and conf > self.green_conf:
                 if (coords[2] - coords[0]) * (coords[3] - coords[1]) >= self.min_bbox_size:
                     current_green = True
 
@@ -105,6 +123,11 @@ class VisionPercept(Node):
                 size = (coords[2] - coords[0]) * (coords[3] - coords[1])
                 if size >= self.min_bbox_size:
                     current_tl_detected = True
+
+        # 무엇을 얼마나 확실하게 봤는지 1초마다 남김(초록불을 못 읽은 이유를 나중에 찾기 위해, 2026-12-22 team3)
+        seen = [f'{results.names[int(b.cls[0])]} {float(b.conf[0]):.2f} {int((b.xyxy[0][2] - b.xyxy[0][0]) * (b.xyxy[0][3] - b.xyxy[0][1]))}px'
+                for b in results.boxes if int(b.cls[0]) != 0]
+        self.get_logger().info('신호등: ' + (', '.join(seen) if seen else '안 보임'), throttle_duration_sec=1.0)
 
         # 히스토리 업데이트 (최근 5프레임의 감지 여부만 기억)
         self.cw_history.append(current_cw_detected)

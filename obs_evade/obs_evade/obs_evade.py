@@ -18,11 +18,14 @@
 # 켜져 있으면 전방 장애물 감지를 쉼.
 import rclpy
 from rclpy.node import Node
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import Image, LaserScan
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Bool, Float32, UInt8, Float32MultiArray
 import numpy as np
 import time
+
+from obs_evade.lane_gate import in_lane
+from obs_evade.lane_pose import LanePose, PoseChange, keep_steer, lane_mask
 
 # 차량 상태 (self.state가 이 5개 중 하나)
 LANE2 = 'LANE2'              # 평소 주행 차선(오른쪽). lane_trace가 오른쪽 실선을 따라감
@@ -140,6 +143,29 @@ class ObstacleEvasionNode(Node):
         # 차선 변경 직후 이 시간 동안은 전방 감지 쉼(방금 피한 장애물 재감지 방지)
         self.declare_parameter('rearm_delay_s', 2.0)
 
+        # True면 차선 카메라로 장애물이 지금 차로 안에 있는지 보고, 확실히 밖이면(옆 차선·트랙 밖) 회피하지 않음.
+        # 차선이 안 보이거나 영상이 끊겨 모르면 예전처럼 회피(2026-12-22 team3, lane_gate.py)
+        self.declare_parameter('lane_gate', False)
+        # 2차선 전방 감지를 차 정면 네모 대신 차선을 따라 휘는 구역으로(커브 끝 장애물, 2026-12-22 17:41·17:42에 놓침)
+        self.declare_parameter('path_detect', False)
+        self.declare_parameter('path_near', 1.0)
+        self.declare_parameter('path_far', 1.7)
+        self.declare_parameter('path_min_points', 12)
+        # 1차선에 있는 동안 차선 카메라로 가운데를 따라감(학습 모델은 2차선만 배워 1차선에서 오른쪽으로 틂, 17:43)
+        self.declare_parameter('lane1_keep', False)
+        self.declare_parameter('lane1_speed', 0.6)
+        self.declare_parameter('lane1_center', 0.425)   # 1차선에서 점선을 차 옆 몇 m에 둘지(가운데 0.425)
+        self.declare_parameter('pose_back_r', 0.0)
+        # change_mode 'pose': 시간 대신 차선 카메라로 잰 차 각도와 점선 위치로 단계를 넘김(2026-12-22 team3, lane_pose.py).
+        # 꺾기: 차선보다 pose_turn_deg도 틀어질 때까지 → 직진: 점선이 차 옆 pose_cross_m를 넘을 때까지 → 되꺾기: pose_end_deg도까지.
+        # 선이 안 보이면 change_time_s 시간으로, 어느 쪽이든 pose_max_s에서 넘김
+        self.declare_parameter('pose_turn_deg', 27.0)
+        self.declare_parameter('pose_cross_m', 0.32)
+        self.declare_parameter('pose_end_deg', 4.0)
+        self.declare_parameter('pose_max_s', [3.5, 3.5, 3.0])
+        # 옆이 빈 뒤 이 시간만큼 더 가서 복귀(라이다가 차 앞쪽이라 이때 차 뒷부분은 아직 장애물 옆)
+        self.declare_parameter('pass_extra_s', 0.0)
+
         gp = lambda n: self.get_parameter(n).value  # 파라미터 값을 짧게 읽어오는 축약
         self.MAX_SPEED = float(gp('max_speed'))
         self.MAX_STEER = float(gp('max_steer'))
@@ -186,10 +212,23 @@ class ObstacleEvasionNode(Node):
         self.vis_hits = 0
         if self.MODE not in ('return', 'toggle'):
             raise ValueError("mode는 'return' 또는 'toggle'")
-        if self.CHANGE_MODE not in ('camera', 'timed', 'vision'):
-            raise ValueError("change_mode는 'camera', 'timed', 'vision'")
+        if self.CHANGE_MODE not in ('camera', 'timed', 'vision', 'pose'):
+            raise ValueError("change_mode는 'camera', 'timed', 'vision', 'pose'")
+        if self.CHANGE_MODE == 'pose' and any(len(t) != 3 for t in list(self.CHANGE_TIME_BY.values()) + [list(gp('pose_max_s'))]):
+            raise ValueError('pose 방식은 change_time_s(_to_lane2)와 pose_max_s가 3개씩 있어야 함')
         if any(len(self.CHANGE_STEER) != len(t) for t in self.CHANGE_TIME_BY.values()):
             raise ValueError('change_steer와 change_time_s(_to_lane2)의 길이가 같아야 함')
+
+        self.LANE_GATE = bool(gp('lane_gate'))
+        self.PATH = (bool(gp('path_detect')), float(gp('path_near')), float(gp('path_far')), int(gp('path_min_points')))
+        self.LANE1_KEEP, self.LANE1_SPEED = bool(gp('lane1_keep')), float(gp('lane1_speed'))
+        self.LANE1_CENTER = float(gp('lane1_center'))
+        self.BACK_R = float(gp('pose_back_r'))
+        self.gate_image, self.gate_image_t = None, 0.0
+        self.PASS_EXTRA = float(gp('pass_extra_s'))
+        self.POSE = {n: gp(f'pose_{n}') for n in ('turn_deg', 'cross_m', 'end_deg', 'max_s')}
+        self.pose, self.pose_image_t = None, 0.0   # 회피 시작부터 복귀 끝까지 이어서 잼
+        self.pose_change, self.pose_phase = None, -1
 
         # 상태 제어 변수
         start_lane = int(gp('start_lane'))
@@ -200,6 +239,7 @@ class ObstacleEvasionNode(Node):
         self.state = {0: DECIDING, 1: LANE1, 2: LANE2}[start_lane]
         self.state_start = time.time()
         self.change_step = -1
+        self.clear_t = None
         self.obstacle_count = 0
         self.side_seen = False       # return 모드: 1차선에서 옆 장애물을 봤는지
         self.side_clear_count = 0
@@ -235,6 +275,9 @@ class ObstacleEvasionNode(Node):
         self.drive_mode = None
         self.mode_sub = self.create_subscription(UInt8, '/drive_mode', self.mode_callback, 10)
 
+        if self.LANE_GATE or self.CHANGE_MODE == 'pose':
+            self.image_sub = self.create_subscription(Image, '/cam_lane/image_raw', self.image_callback, 1)
+
         # 제어 루프 (10Hz)
         self.timer = self.create_timer(0.1, self.control_loop)
 
@@ -263,6 +306,8 @@ class ObstacleEvasionNode(Node):
         self.vis_phase = 0
         self.vis_phase_t = time.time()
         self.vis_hits = 0
+        self.clear_t = None          # 옆이 비기 시작한 시각(pass_extra_s)
+        self.pose_change, self.pose_phase = None, -1
         self.get_logger().warn(f'State -> {state}')
 
     def lines_callback(self, msg):
@@ -283,12 +328,73 @@ class ObstacleEvasionNode(Node):
             ok = ok or abs(k) <= abs(V['k_end'])
         return ok, (x, k)
 
+    def image_callback(self, msg):
+        self.gate_image, self.gate_image_t = msg, time.time()
+
+    def bgr_image(self):
+        m = self.gate_image
+        if m.encoding not in ('rgb8', 'bgr8'):
+            raise ValueError(f'영상 형식 {m.encoding}')
+        img = np.frombuffer(m.data, np.uint8).reshape(m.height, m.step)[:, :m.width * 3].reshape(m.height, m.width, 3)
+        return np.ascontiguousarray(img[:, :, ::-1] if m.encoding == 'rgb8' else img)
+
+    def update_pose(self):
+        """pose 방식: 회피 시작부터 복귀 끝까지 차 각도와 점선 위치를 새 영상마다 갱신"""
+        if self.CHANGE_MODE != 'pose':
+            return
+        if self.state in (LANE2, DECIDING):
+            self.pose = None
+            return
+        if self.pose is None:
+            self.pose = LanePose(-0.425 if self.state == TO_LANE1 else 0.425)
+        if self.gate_image is None or self.gate_image_t == self.pose_image_t:
+            return
+        self.pose_image_t = self.gate_image_t
+        try:
+            self.pose.update(self.bgr_image(), self.gate_image_t)
+        except Exception as e:  # 못 재면 시간으로 넘어감
+            self.get_logger().error(f'lane_pose 실패: {e!r}', throttle_duration_sec=1.0)
+
+    def path_blocked(self, ahead, right):
+        """2차선을 따라간 앞쪽에 장애물이 있으면 True, 없으면 False, 차선을 모르면 None(= 예전 방식으로 판단)"""
+        on, near, far, points = self.PATH
+        if not on or self.state != LANE2 or self.gate_image is None or time.time() - self.gate_image_t > 0.5:
+            return None
+        idx = (ahead > near) & (ahead < far) & (np.abs(right) < 1.2)
+        if np.sum(idx) < points:
+            return False
+        try:
+            mask = lane_mask(self.bgr_image(), ahead[idx], right[idx], lane=2)
+        except Exception as e:  # 영상 판단이 실패해도 장애물 감지는 계속되어야 함
+            self.get_logger().error(f'lane_mask 실패: {e!r}', throttle_duration_sec=1.0)
+            return None
+        return None if mask is None else bool(np.sum(mask) >= points)
+
+    def outside_lane(self, ahead, right):
+        """장애물 점들이 지금 차로 밖인 것이 확실하면 True. 모르면 False(= 회피함)"""
+        if not self.LANE_GATE or self.gate_image is None or time.time() - self.gate_image_t > 0.5:
+            return False
+        try:
+            ok, why = in_lane(self.bgr_image(), ahead, right, lane=2 if self.state == LANE2 else 1)
+        except Exception as e:  # 영상 판단이 실패해도 장애물 감지는 계속되어야 함
+            self.get_logger().error(f'lane_gate 실패: {e!r} -> 회피함', throttle_duration_sec=1.0)
+            return False
+        if ok is False:
+            self.get_logger().info(f'회피 안 함: {why}', throttle_duration_sec=0.5)
+        return ok is False
+
     def cw_callback(self, msg):
         if msg.data:
             self.cw_active_t = time.time()
 
     def mode_callback(self, msg):
         self.drive_mode = int(msg.data)
+        # 회피 중에 멈추면(AUTO가 아님) 회피를 취소한다. 안 그러면 멈춘 동안에도 단계 시간이 흘러, 다시 출발하자마자
+        # 최대로 꺾음(2026-12-22 15:25:37, 15:25:43). 사람이 차를 2차선에 다시 놓고 출발한다고 봄
+        if self.drive_mode != 1 and self.state in (TO_LANE1, LANE1, TO_LANE2):
+            self.get_logger().warn(f'{self.state} 중 정지 -> 회피 취소')
+            self.set_state(LANE2)
+            self.blocked = False
 
     def slope_callback(self, msg):
         """lane_trace가 보낸 최근 검출 기울기(/lane_slope) 저장. 정면 복귀 완료 판단(control_loop)에 씀"""
@@ -329,7 +435,9 @@ class ObstacleEvasionNode(Node):
         y = ranges[valid_idx] * np.sin(angles[valid_idx])
         ahead, right = -x, y
 
-        if self.state == LANE1 and self.MODE == 'return':
+        # pose 방식은 1차선에 다 들어갔을 때 이미 장애물을 지났을 수 있으므로 변경 중(직진·되꺾기)에 옆에서 본 것도 인정
+        passing = self.CHANGE_MODE == 'pose' and self.state == TO_LANE1 and self.pose_phase >= 1
+        if (self.state == LANE1 or passing) and self.MODE == 'return':
             side_idx = ((ahead < self.SIDE_AHEAD) & (ahead > -self.SIDE_BEHIND)
                         & (right > self.SIDE_LAT_MIN) & (right < self.SIDE_LAT_MAX))
             if np.sum(side_idx) >= self.SIDE_MIN_POINTS:
@@ -339,11 +447,7 @@ class ObstacleEvasionNode(Node):
                 self.side_clear_count = 0
             elif self.side_seen or not self.SIDE_REQUIRE_SEEN:
                 self.side_clear_count += 1
-        # 옆 구역은 return 모드에서만 셈. toggle에서는 side_clear_count가 0에 머물러, side_require_seen=false면
-        # 1차선 앞 장애물마다 "양쪽 막힘"으로 잘못 판단해 2차선으로 안 가고 그대로 들이받음(10/21 bag obs_165534)
-        side_occupied = (self.MODE == 'return'
-                         and (self.side_seen or not self.SIDE_REQUIRE_SEEN)
-                         and self.side_clear_count < self.SIDE_CLEAR_SCANS)
+        side_occupied = ((self.side_seen or not self.SIDE_REQUIRE_SEEN) and self.side_clear_count < self.SIDE_CLEAR_SCANS)
 
         # 전방 장애물: 2차선이든 1차선이든 감지되면 반대 차선으로 (두 모드 공통)
         # 차선 변경 직후 rearm_delay_s 동안은 쉼(방금 피한 장애물이 옆 차선 앞쪽에 보여 재감지되는 것 방지)
@@ -354,7 +458,10 @@ class ObstacleEvasionNode(Node):
             self.obstacle_count = 0
         elif self.state in (LANE2, LANE1) and time.time() - self.state_start >= self.REARM_DELAY:
             roi_idx = (ahead > self.ROI_NEAR) & (ahead < self.ROI_FAR) & (np.abs(right) < self.ROI_HALF_W)
-            if np.sum(roi_idx) >= self.MIN_POINTS:
+            found = self.path_blocked(ahead, right)
+            if found is None:
+                found = np.sum(roi_idx) >= self.MIN_POINTS and not self.outside_lane(ahead[roi_idx], right[roi_idx])
+            if found:
                 self.obstacle_count += 1
             else:
                 self.obstacle_count = 0
@@ -369,10 +476,15 @@ class ObstacleEvasionNode(Node):
                 return
 
         if self.state == LANE1 and self.MODE == 'return':
-            if (self.side_seen or not self.SIDE_REQUIRE_SEEN) and self.side_clear_count >= self.SIDE_CLEAR_SCANS:
+            clear = (self.side_seen or not self.SIDE_REQUIRE_SEEN) and self.side_clear_count >= self.SIDE_CLEAR_SCANS
+            if not clear:
+                self.clear_t = None
+            elif self.clear_t is None:
+                self.clear_t = time.time()
+            if clear and time.time() - self.clear_t >= self.PASS_EXTRA:
                 self.get_logger().warn(f'Right side clear (obstacle seen beside: {self.side_seen}) -> back to lane 2')
                 self.set_state(TO_LANE2)
-            elif not self.side_seen and time.time() - self.state_start > self.PASS_TIMEOUT:
+            elif not clear and not self.side_seen and time.time() - self.state_start > self.PASS_TIMEOUT:
                 # 옆에서 한 번이라도 봤으면 비워질 때까지 기다림(아직 옆에 있는데 복귀하면 부딪침)
                 self.get_logger().warn(f'Obstacle not seen beside within {self.PASS_TIMEOUT}s -> back to lane 2')
                 self.set_state(TO_LANE2)
@@ -389,12 +501,20 @@ class ObstacleEvasionNode(Node):
         self.mirror_pub.publish(Bool(data=self.MIRROR and self.state == TO_LANE2))
         self.flag_pub.publish(flag_msg)
 
+        self.update_pose()
         # 양쪽 차선이 다 막혔으면 정지 명령(/cmd_obs는 decision_auto에서 차선 추종보다 우선)
         if self.blocked:
             self.cmd_obs_pub.publish(Twist())
             return
 
         # 2. 차선 변경 중이면 경과 시간으로 현재 단계를 찾아 /cmd_obs 발행
+        if (self.state == LANE1 and self.LANE1_KEEP and self.pose is not None and self.pose.t is not None
+                and self.drive_mode == 1 and time.time() - self.pose.t <= 0.5):
+            twist_msg = Twist()
+            twist_msg.linear.x = self.MAX_SPEED * self.LANE1_SPEED
+            twist_msg.angular.z = self.MAX_STEER * keep_steer(self.pose, self.LANE1_CENTER)
+            self.cmd_obs_pub.publish(twist_msg)
+            return
         if self.state not in (TO_LANE1, TO_LANE2):
             return  # 평상시에는 /cmd_obs에 아무것도 publish하지 않음 → decision_auto가 /cmd_lane 사용
 
@@ -403,6 +523,27 @@ class ObstacleEvasionNode(Node):
         next_state = LANE1 if self.state == TO_LANE1 else LANE2
         # 시간·기울기 값을 고를 차선. 반전 방식이면 1→2도 2→1(LANE1) 값을 그대로 씀 (조향 부호만 sign으로 반대)
         pk = LANE1 if self.MIRROR else next_state
+
+        if self.CHANGE_MODE == 'pose':
+            if self.pose_change is None:
+                self.pose_change = PoseChange(sign, float(self.POSE['turn_deg']),
+                                              float(self.POSE['cross_m']) + (self.LANE1_CENTER - 0.425 if sign > 0 else 0.0), float(self.POSE['end_deg']),
+                                              self.CHANGE_TIME_BY[self.state], list(self.POSE['max_s']), back_r=self.BACK_R)
+            steer = self.pose_change.step(time.time(), self.pose)
+            if self.pose_change.phase != self.pose_phase:
+                self.pose_phase = self.pose_change.phase
+                self.get_logger().warn(f'{self.state} 단계 {min(self.pose_phase + 1, 3)}/3 {"끝" if steer is None else "시작"} '
+                                       f'({elapsed:.1f}s, {self.pose_change.why})')
+            if steer is None:
+                seen = self.side_seen and self.state == TO_LANE1
+                self.set_state(next_state)
+                self.side_seen = seen
+                return
+            twist_msg = Twist()
+            twist_msg.linear.x = self.MAX_SPEED * self.CHANGE_SPEED
+            twist_msg.angular.z = self.MAX_STEER * steer
+            self.cmd_obs_pub.publish(twist_msg)
+            return
 
         if self.CHANGE_MODE == 'vision':
             now = time.time()

@@ -1,0 +1,7 @@
+# team3 차량(2026-12-22 연결 상태 기준). 99-robot.rules는 다른 차의 시리얼 번호라 이 차에서는 안 맞음.
+# uaccess = 로그인한 사용자에게 바로 접근 권한을 줌(재로그인 불필요). 파일 번호가 73보다 작아야 동작함.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="0042", ATTRS{serial}=="1344B435234351A0C817", SYMLINK+="arduino_mega", TAG+="uaccess"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="a0f71353014a4b44b5ed2c361aeadd26", SYMLINK+="rplidar", TAG+="uaccess"
+# 카메라(C920)는 시리얼 번호가 없어 허브 안의 자리로 구분함. 허브는 노트북 어느 포트에 꽂아도 되지만, 허브에서 카메라 자리를 바꾸면 안 맞음. 두 화면이 바뀌어 있으면 이름을 서로 바꿀 것
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="08e5", ENV{ID_PATH}=="*-usb-0:?.4.1:1.0", ATTR{index}=="0", SYMLINK+="cam_lane"
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="08e5", ENV{ID_PATH}=="*-usb-0:?.3:1.0", ATTR{index}=="0", SYMLINK+="cam_front"

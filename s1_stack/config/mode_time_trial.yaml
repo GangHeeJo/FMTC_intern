@@ -1,0 +1,21 @@
+# 시간 측정 경기 설정 (교재판). 실행:
+#   ros2 launch s1_stack s1_stack.launch.py mode:=time_trial
+# launch가 이 파일을 decision_auto, mission_manager, park_mission, serial_sender에 '마지막으로' 준다
+# (앞에서 준 s1_stack.yaml·front_1019.yaml 값 중 여기 적은 것만 덮어씀).
+# 차선 추종(lane_trace)은 지금처럼 터미널에서 front_1019.yaml로 켠다. sign_detect·obs_evade는 켜지 않는다.
+
+decision_auto:
+  ros__parameters:
+    # 신호등·횡단보도 입력 없이 차선만으로 달림(decision_auto.py 29행 설명: 신호등 없이 시험할 때 false)
+    require_signals: false
+    stop_line_mode: false
+
+mission_manager:
+  ros__parameters:
+    mode: 'time_trial'          # 미션 선택 키(o/p)를 무시하고, 주차를 켜지 않음
+
+serial_sender:
+  ros__parameters:
+    # 시간 측정 속도. 연습 주행으로 확인한 값만 쓴다(현장 기록: 450 확인, 600은 커브에서 이탈).
+    # 올릴 때는 50씩. 실행 중 바꾸기: ros2 param set /serial_sender th_scale <값>
+    th_scale: 450

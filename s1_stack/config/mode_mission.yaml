@@ -1,0 +1,47 @@
+# 미션 경기 설정 (교재판): ① 장애물 회피·횡단보도, ② 수직 주차를 한 프로그램으로.
+#   ros2 launch s1_stack s1_stack.launch.py mode:=mission
+# 미션은 key_control에서 o(장애물·횡단보도) / p(주차)로 고른다. 규정상 미션 사이에 이 파일을 고칠 수 없으므로
+# 대회 전에 두 미션을 모두 이 설정 그대로 연습해 둔다.
+
+decision_auto:
+  ros__parameters:
+    park_timeout_s: 0.2         # /cmd_park가 이 시간 안에 오면 최우선
+
+mission_manager:
+  ros__parameters:
+    mode: 'mission'
+    initial_mission: 'obstacle'
+
+serial_sender:
+  ros__parameters:
+    # 주차의 v_park(아래)는 이 th_scale에서 잰 값이다. th_scale을 바꾸면 v_park·회전 시간을 다시 잰다.
+    th_scale: 450
+    us_resend_s: 1.0
+
+park_mission:
+  ros__parameters:
+    # ---- 차량 치수(m): 자기 차를 줄자로 재서 고친다 ----
+    wheelbase: 0.54
+    width: 0.48
+    front_overhang: 0.27
+    rear_overhang: 0.22
+    us_x_front: 0.76            # 초음파 앞 센서(lf, rf)가 뒷바퀴 축보다 앞쪽에 있는 거리
+    us_x_mid: 0.30
+    us_x_rear: -0.17            # 뒤 센서(lr, rr)는 뒷바퀴 축보다 뒤 → 음수
+    # ---- 실측값(교재의 측정 절차): 반드시 자기 차로 다시 잰다 ----
+    park_speed: 0.7             # × th_scale 450 = TH 315 → PWM 57 (10/17 기록: 약 0.15 m/s)
+    v_park: 0.15                # 3 m를 park_speed로 달린 시간으로 잼
+    turning_radius: 0.94        # STN -1000으로 원을 그려 잼(뒷바퀴 축 가운데). 0.94는 펌웨어 30° 가정값
+    turn_time_rev: 0.0          # 후진 90° 시간(초). 0이면 R×π/2÷v_park로 계산. 재서 넣는 것을 권장
+    turn_time_fwd: 0.0
+    stn_trim: 0.0               # 곧게 가는 STN
+    center_comp: 100.0          # 오른쪽 끝에서 가운데로 올 때 더 주는 STN(펌웨어 데드밴드)
+    align_offset: 0.0           # 회전 시작 위치 보정(m). 칸 가운데보다 OUT 쪽으로 서면 음수로
+    # ---- 경기장(규정집 ver.4.1 도면) ----
+    near_max: 1.55
+    gap_min: 1.00               # 퍼짐을 보정한 빈 칸 폭 기준(m)
+    neighbor_front_inset: 0.0   # 주차된 두 차의 앞면이 입구선보다 안쪽이면 그 거리(대회 당일 확인)
+    front_inset_target: 0.23
+    out_line_x: 8.30
+    start_front_axle_x: -0.38
+    park_hold_s: 3.0

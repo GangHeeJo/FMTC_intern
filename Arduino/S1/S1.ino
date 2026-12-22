@@ -5,11 +5,19 @@
   Expected serial lines:
     - "TH:<-1000..1000> STN:<-1000..1000>"
     - "CAL:START"
+    - "US:ON"  / "US:OFF"   (초음파 측정 시작/정지, 주차 미션에서만 켬)
+
+  Sent lines (아두이노 -> 노트북):
+    - "BOOT", "CALIB:START", "CALIB ...", "CALIB:DONE", "CALIB:FAILED ..."
+    - "US:<lf>,<lm>,<lr>,<rf>,<rm>,<rr>"  초음파 6개 거리(cm). -1 = 반사파 없음(약 160cm 밖)
+    - "UNKNOWN:<받은 줄>"
 
   Behavior:
     - Drive command is latched until a new command arrives
     - TH magnitude is converted to PWM
     - STN controls steering angle
+    - 초음파는 US:ON일 때만, 30ms마다 센서 1개씩 차례로 잰다(6개 한 바퀴 = 180ms).
+      한 번 재는 데 최대 약 10ms 걸리므로 그동안 조향 제어가 그만큼 늦어질 수 있다.
 */
 
 #include <Arduino.h>
@@ -57,6 +65,22 @@ const unsigned long STEER_UPDATE_MS = 10;
 const int LINE_BUF = 80;
 char lineBuf[LINE_BUF];
 int lineLen = 0;
+
+// -------------------- Ultrasonic (HC-SR04 x6) --------------------
+// 순서(배열 번호): 0 왼쪽앞(lf), 1 왼쪽중(lm), 2 왼쪽뒤(lr), 3 오른쪽앞(rf), 4 오른쪽중(rm), 5 오른쪽뒤(rr)
+// 배선: HW 매뉴얼 초음파 핀 배치(왼쪽앞 D22/D23 ... 오른쪽뒤 D32/D33)
+const int US_COUNT = 6;
+const int US_TRIG[US_COUNT] = {22, 24, 26, 28, 30, 32};
+const int US_ECHO[US_COUNT] = {23, 25, 27, 29, 31, 33};
+// 재는 차례: 왼쪽·오른쪽을 번갈아 재서, 같은 쪽을 보는 센서가 앞 센서의 남은 반사파를 받지 않게 한다
+const int US_ORDER[US_COUNT] = {0, 3, 1, 4, 2, 5};   // lf, rf, lm, rm, lr, rr
+const unsigned long US_INTERVAL_MS = 30;     // 센서 하나를 재고 다음 센서를 재기까지 간격
+const unsigned long US_TIMEOUT_US = 10000;   // 반사파를 기다리는 최대 시간(약 160cm까지)
+
+bool us_enabled = false;
+int us_cm[US_COUNT] = {-1, -1, -1, -1, -1, -1};
+int us_step = 0;                   // US_ORDER에서 이번에 잴 차례
+unsigned long us_last_ms = 0;
 
 // -------------------- Calibration state --------------------
 int val_min = 0;
@@ -370,12 +394,76 @@ void calibrateSteering() {
   steer_active = false;
 }
 
+// -------------------- Ultrasonic --------------------
+// 센서 하나를 한 번 잰다. 반환: 거리(cm), 반사파가 없으면 -1
+int usMeasureCm(int idx) {
+  digitalWrite(US_TRIG[idx], LOW);
+  delayMicroseconds(2);
+  digitalWrite(US_TRIG[idx], HIGH);
+  delayMicroseconds(10);              // 10us 펄스로 측정 시작
+  digitalWrite(US_TRIG[idx], LOW);
+
+  // ECHO가 HIGH인 시간(us) = 소리가 갔다 온 시간. US_TIMEOUT_US 안에 끝나지 않으면 0
+  unsigned long dur = pulseIn(US_ECHO[idx], HIGH, US_TIMEOUT_US);
+  if (dur == 0) return -1;
+  return (int)(dur / 58UL);           // 왕복 시간(us) / 58 = 거리(cm) (음속 약 343m/s)
+}
+
+void usSendLine() {
+  Serial.print("US:");
+  for (int i = 0; i < US_COUNT; i++) {
+    if (i > 0) Serial.print(',');
+    Serial.print(us_cm[i]);
+  }
+  Serial.println();
+}
+
+// loop()에서 매번 부른다. US_INTERVAL_MS마다 센서 하나만 재고, 6개를 다 재면 한 줄로 보낸다
+void updateUltrasonic() {
+  if (!us_enabled) return;
+
+  unsigned long now = millis();
+  if (now - us_last_ms < US_INTERVAL_MS) return;
+  us_last_ms = now;
+
+  int idx = US_ORDER[us_step];
+  us_cm[idx] = usMeasureCm(idx);
+
+  us_step++;
+  if (us_step >= US_COUNT) {
+    us_step = 0;
+    usSendLine();
+  }
+}
+
+void usStart() {
+  if (us_enabled) return;             // 이미 켜져 있으면 그대로(노트북이 주기적으로 다시 보내도 측정 순서가 흔들리지 않게)
+  for (int i = 0; i < US_COUNT; i++) us_cm[i] = -1;
+  us_step = 0;
+  us_last_ms = millis() - US_INTERVAL_MS;   // 바로 첫 센서부터 잰다
+  us_enabled = true;
+}
+
+void usStop() {
+  us_enabled = false;
+}
+
 // -------------------- Serial command handling --------------------
 void handleLine(const char* s) {
   while (*s == ' ' || *s == '\r' || *s == '\n' || *s == '\t') s++;
 
   if (strncmp(s, "CAL:START", 9) == 0) {
     calibrateSteering();
+    return;
+  }
+
+  if (strncmp(s, "US:ON", 5) == 0) {
+    usStart();
+    return;
+  }
+
+  if (strncmp(s, "US:OFF", 6) == 0) {
+    usStop();
     return;
   }
 
@@ -443,6 +531,12 @@ void setup() {
 
   pinMode(POT_PIN, INPUT);
 
+  for (int i = 0; i < US_COUNT; i++) {
+    pinMode(US_TRIG[i], OUTPUT);
+    digitalWrite(US_TRIG[i], LOW);
+    pinMode(US_ECHO[i], INPUT);
+  }
+
   driveStop();
   steerStop();
 
@@ -467,4 +561,7 @@ void loop() {
   updateDrive();
   updateSteering();
   }
+
+  // 초음파: US:ON일 때만 잰다. 구동·조향과 상관없이 돌고, 측정 자체는 차를 움직이지 않는다
+  updateUltrasonic();
 }

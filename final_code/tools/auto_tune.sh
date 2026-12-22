@@ -1,18 +1,18 @@
 #!/bin/bash
 # 차량 자동 튜닝 한 번에: 장치 점검 -> 조향 센서 보정 3회 -> 카메라 확인 -> 실제 주행 시험(자동 녹화, 자동 정지) -> 점수 비교 -> 이 차용 yaml 저장
-# 사용: ~/s1_t3/tools/auto_tune.sh [주행초=20]
+# 사용: ~/s1_final/tools/auto_tune.sh [주행초=20]
 # 차가 움직인다: 옆에 사람, 직선 차로 정면에 세우고 앞 3 m 비움. 주행 중 Ctrl+C = 즉시 정지. 배터리는 만충 가정.
 # 3b: calib_guide.py 가 이 자리에서 조향이 0이 되도록 guide_x_v3/guide_vp_v3 를 맞춤.
 # 1단계: min_bottom_v3 110/130/150 비교. 2단계: 1단계 최고값에서 조향 게인 x0.8/x1.0/x1.2 비교.
 T=${1:-20}
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
-D=~/s1_t3; BASE=$D/front_1222_team3.yaml
+D=~/s1_final; BASE=$D/front_final.yaml
 OUT=~/tune_$(hostname)_$(date +%m%d_%H%M); mkdir -p $OUT ~/s1_logs
 say(){ echo; echo "=== $* ==="; }
 stopall(){ ~/stop_s1.sh >/dev/null 2>&1; sleep 2; }
 trap 'python3 $D/tools/tune_drive.py stop 2>/dev/null; stopall; exit 130' INT
-startlaunch(){ ros2 launch s1_stack s1_stack.launch.py mode:=mission auto_params:=$D/front_1222_team3.yaml > ~/s1_logs/launch.log 2>&1 & sleep 16; }
+startlaunch(){ ros2 launch s1_stack s1_stack.launch.py mode:=mission auto_params:=$D/front_final.yaml > ~/s1_logs/launch.log 2>&1 & sleep 16; }
 getp(){ grep -E "^ *$1:" $BASE | head -1 | sed -E 's/^[^:]*: *([0-9.eE+-]+).*/\1/'; }
 A0=$(getp a_rad_v3); B0=$(getp b_rad_v3)
 
@@ -38,7 +38,7 @@ say "3. 카메라 확인"
 python3 $D/scripts/lane_tuning/cam_align.py --once $OUT/cam.png | tee $OUT/cam.txt
 if ! grep -q "^OK" $OUT/cam.txt; then read -r -p "카메라가 기준과 어긋남($OUT/cam.png 확인). 맞춘 뒤 Enter, 그대로 진행하려면 Enter: " _; fi
 
-say "3b. 기준값 보정 (카메라가 3조와 달라도 조향이 한쪽으로 안 치우치게)"
+say "3b. 기준값 보정 (카메라 위치가 달라도 조향이 한쪽으로 안 치우치게)"
 read -r -p "차를 직선 차로 가운데에, 차선과 나란히 정면으로 세우고 Enter (건너뛰기 s): " a
 if [ "$a" != s ]; then
   PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 $D/tools/calib_guide.py $BASE $OUT/base_cal.yaml && BASE=$OUT/base_cal.yaml
@@ -78,5 +78,5 @@ Y=$D/front_$(hostname)_tuned.yaml; cp $BASE $Y
 sed -i -E "s/^( *min_bottom_v3: *)[0-9.]+/\1$MB2/; s/^( *a_rad_v3: *)[0-9.eE+-]+/\1$AR2/; s/^( *b_rad_v3: *)[0-9.eE+-]+/\1$BR2/" $Y
 say "6. 결과"; cat $OUT/result.txt
 echo "저장: $Y  (min_bottom $MB2, a_rad $AR2, b_rad $BR2)"
-echo "사용: start_best.sh 의 CFG 를 위 파일로 바꾸거나  cp $Y $BASE"
+echo "이제 ~/s1_final/start_best.sh 가 이 파일을 자동으로 씀"
 echo "녹화·사진: $OUT   (점수 가중치는 임의 값이니 녹화를 눈으로도 확인)"

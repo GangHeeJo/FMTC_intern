@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# 차선 카메라 각도 맞추기(2026-12-22 team3). 보기만 하고 명령은 내지 않는다. 실행: python3 cam_align.py   (끄기: 창에서 q)
+# 차선 카메라 각도 맞추기(2026-12-22). 보기만 하고 명령은 내지 않는다. 실행: python3 cam_align.py   (끄기: 창에서 q)
 #   기준 사진과 비교해 보닛 위 검은 거치대가 얼마나 어긋났는지(dx, dy) 보여 준다. 기준은 cam_ref_local.png(이 차에서 저장한 것),
-#   없으면 cam_ref_1417.png(3조 차). 다른 차에서는 3조 차 기준이 안 맞으므로 처음 한 번 새로 만든다:
+#   없으면 cam_ref_1417.png(기준 차). 다른 차에서는 기준 차 사진이 안 맞으므로 처음 한 번 새로 만든다:
 #     1) 차를 직선 구간 2차선 가운데에 차선과 나란히 세운다  2) python3 cam_align.py --lane
 #     3) 바닥의 점선·오른쪽 실선이 하늘색 선에 겹치게 카메라를 돌리고 고정한다  4) 창에서 s → 이 차의 기준으로 저장
 import os
@@ -76,7 +76,7 @@ def draw(im):
     if sc > GUESS:
         cv2.rectangle(im, (X + dx, Y + dy), (480 + dx, 425 + dy), c, 2)
     cv2.putText(im, txt, (10, 45), 0, 1.3, c, 3)
-    cv2.putText(im, f'match {sc:.2f} (need {SEE})  size x{scale:.1f}  ref: {"this car" if OWN else "team3 car"}', (10, 75), 0, 0.6, c, 2)
+    cv2.putText(im, f'match {sc:.2f} (need {SEE})  size x{scale:.1f}  ref: {"this car" if OWN else "base car"}', (10, 75), 0, 0.6, c, 2)
     return txt if sc > SEE else f'{txt}  match {sc:.2f} size x{scale:.1f}'
 
 

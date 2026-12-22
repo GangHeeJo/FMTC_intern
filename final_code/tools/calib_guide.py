@@ -2,9 +2,9 @@
 # 카메라 보정(위아래+좌우): 차를 직선 차로 "정확히 가운데, 정면"에 세우고 실행하면 그 자리에서 검출기가 보는 차로 중앙(x)과 소실점(x)을
 # 기준값(guide_x_v3, guide_vp_v3)으로 yaml에 써 준다. 카메라가 기준과 달라도 조향이 한쪽으로 치우치지 않게 하는 값.
 # (측정은 주행 때와 같은 설정으로 해서, 이 자리에서 조향이 0이 되게 하는 값을 구함)
-# 사용: PYTHONPATH=~/s1_t3/lane_trace python3 calib_guide.py <yaml> [출력yaml]     (테스트: --img a.png b.png ... 로 사진 지정)
+# 사용: PYTHONPATH=~/s1_final/lane_trace python3 calib_guide.py <yaml> [출력yaml]     (테스트: --img a.png b.png ... 로 사진 지정)
 import sys, re, time, inspect, numpy as np, cv2, yaml
-# 3조 원본 코드는 건드리지 않고, 읽어 들일 때만 지표 2줄(소실점 높이, 차로 폭)을 끼워 넣음
+# 검출기 코드는 건드리지 않고, 읽어 들일 때만 지표 2줄(소실점 높이, 차로 폭)을 끼워 넣음
 import importlib.util, types
 _o = importlib.util.find_spec('lane_trace.lane_trace').origin
 _src = open(_o, encoding='utf8').read()

@@ -1,6 +1,6 @@
 # 최종 코드 (S1)
 `lane_trace`, `obs_evade`, `steer_net`, `s1_stack`, `front_final.yaml`은 수정 없이 그대로입니다.
-추가한 것은 `register.sh`(ssh 등록), `check_code.sh`(차의 코드가 같은지 확인), `tools/`, `scripts/lane_tuning/`(cam_align), `install.sh`, `all.sh`, `cam.sh`, `start_best.sh`, `stop_s1.sh`뿐입니다.
+추가한 것은 `light.sh`·`tools/light_check.py`(신호등 확인), `register.sh`(ssh 등록), `check_code.sh`(차의 코드가 같은지 확인), `tools/`, `scripts/lane_tuning/`(cam_align), `install.sh`, `all.sh`, `cam.sh`, `start_best.sh`, `stop_s1.sh`뿐입니다.
 
 **차 노트북 터미널에 이 한 줄이면 설치부터 카메라 확인, 자동 튜닝까지 끝까지 합니다(안내가 나올 때 Enter만 누름).**
 ```

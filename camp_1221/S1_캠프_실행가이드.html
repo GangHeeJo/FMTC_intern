@@ -448,7 +448,7 @@ python3 ~/s1_t3/scripts/lane_tuning/cam_align.py</pre></div><p>초록 네모는 
 <div class="card" id="t23-code"><h3>2. 코드</h3><div class="cmd"><pre>git clone -b 1221 https://github.com/GangHeeJo/FMTC_intern.git ~/FMTC_intern
 cp -r ~/FMTC_intern/camp_1222_best ~/s1_t3
 chmod +x ~/s1_t3/start_best.sh ~/s1_t3/stop_s1.sh ~/s1_t3/tools/auto_tune.sh
-cp ~/s1_t3/stop_s1.sh ~/stop_s1.sh</pre></div><p>차에 <code>/dev/arduino_mega</code>, <code>/dev/cam_lane</code>, <code>/dev/cam_front</code>, <code>/dev/rplidar</code> 링크가 있어야 합니다(없으면 이 이름으로 udev 규칙을 만들어야 함). 3조 원본과 다른 것은 yaml 값 4개(<code>min_bottom_v3</code> 150→130, 게인 0.002/0.004→0.0013/0.0026, <code>steer_max_v3</code> 0.3→0.4)와 검출기 2줄뿐입니다.</p></div>
+cp ~/s1_t3/stop_s1.sh ~/stop_s1.sh</pre></div><p>차에 <code>/dev/arduino_mega</code>, <code>/dev/cam_lane</code>, <code>/dev/cam_front</code>, <code>/dev/rplidar</code> 링크가 있어야 합니다(없으면 이 이름으로 udev 규칙을 만들어야 함). <b>코드와 yaml(<code>front_1222_team3.yaml</code>)은 3조 원본 그대로입니다.</b> 추가한 것은 <code>tools/</code>, <code>scripts/</code>와 시작·종료 스크립트뿐이고, 차마다 다른 값은 오토튠이 <code>front_(호스트)_tuned.yaml</code>로 따로 저장합니다. 우리 차에 맞춘 값은 <code>fmtc01_참고/</code>에 참고용으로만 있습니다.</p></div>
 <div class="card" id="t23-run"><h3>3. 켜기와 실행</h3><div class="cmd"><pre>~/stop_s1.sh; ~/s1_t3/start_best.sh
 grep CALIB ~/s1_logs/launch.log | tail -5     # CALIB:DONE 확인, val_mid 기록</pre></div><p>보정이 <code>FAILED</code>이거나 <code>val_mid</code>가 켤 때마다 크게 다르면 아두이노 USB를 뺐다 꽂습니다(우리 차는 714~727일 때 잘 달림). 차는 직선 차로에 정면으로 세웁니다.</p><div class="cmd"><pre># 녹화 (끝낼 때 Ctrl+C)
 cd ~/bags && ros2 bag record -o g_$(date +%H%M%S) /cam_lane/image_raw /scan /cmd_lane /cmd_obs /cmd_out /cmd_auto /drive_mode /lane_detected /lane_lines /lane_changing /stop_line_y

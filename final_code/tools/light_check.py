@@ -24,6 +24,16 @@ def judge(boxes, w, h, light_conf=0.6, green_conf=0.5, min_area=2000, margin=6):
         return 'SMALL', '신호등이 작음(%d < %d): 정지선 앞 위치인지, 카메라가 너무 위/아래를 보는지 확인' % (area, min_area)
     return 'OK', '%s불 정상 인식 (확신도 %.2f, 크기 %d)' % (CLS[c], conf, area)
 
+def recommend(confs, P, floor=0.47, margin=0.05):
+    """켜진 신호등을 실제로 감지한 확신도(하위 10%)보다 margin 낮게 기준값을 제안. 꺼진 신호등 오검출(0.21~0.46)을 피하려 floor 아래로는 안 내림."""
+    out = {}
+    for c, key in ((1, 'green_conf'), (2, 'light_conf'), (3, 'light_conf')):
+        v = sorted(confs.get(c, []))
+        if len(v) < 5: continue
+        new = max(floor, round(v[int(len(v) * 0.1)] - margin, 2))
+        if new < P[key]: out[key] = min(out.get(key, P[key]), new)
+    return out
+
 def load_params(path):
     p = dict(light_conf=0.6, green_conf=0.5, min_bbox_size=2000)
     try:
@@ -65,6 +75,12 @@ def selftest():
     assert judge([(2, .5, 300, 100, 340, 180)], W, H)[0] == 'LOW'
     assert judge([(1, .55, 300, 100, 340, 180)], W, H)[0] == 'OK'          # 초록은 0.5부터
     assert judge([(3, .9, 300, 100, 320, 120)], W, H)[0] == 'SMALL'
+    P = {'light_conf': 0.6, 'green_conf': 0.5}
+    assert recommend({2: [0.59] * 10}, P) == {'light_conf': 0.54}          # 0.59로 잡히면 0.54로
+    assert recommend({2: [0.9] * 10}, P) == {}                               # 충분히 높으면 안 바꿈
+    assert recommend({2: [0.5] * 10}, P) == {'light_conf': 0.47}             # 바닥값 0.47
+    assert recommend({1: [0.46] * 10}, P) == {'green_conf': 0.47}
+    assert recommend({2: [0.59] * 3}, P) == {}                               # 표본 부족
     print('selftest OK')
 
 if __name__ == '__main__':
@@ -97,19 +113,25 @@ if __name__ == '__main__':
         if sd['stop'] is None and sd['green'] is None: return 'sign_detect 응답 없음'
         return '실제 판단: ' + ('정지(빨강/노랑)' if sd['stop'] else '초록' if sd['green'] else '신호 없음')
     n.create_subscription(Image, '/cam_front/image_raw', lambda m: last.update(img=br.imgmsg_to_cv2(m, 'bgr8')), 1)
-    gui = bool(os.environ.get('DISPLAY')) and not a.once; hist = []; t0 = time.time()
-    while rclpy.ok() and time.time() - t0 < (12 if a.once else 1e9):
+    gui = bool(os.environ.get('DISPLAY')) and not a.once; hist = []; t0 = time.time(); confs = {}
+    def finish(code):
+        print()
+        for k, v in recommend(confs, P).items(): print('RECOMMEND %s=%.2f' % (k, v))
+        sys.exit(code)
+    while rclpy.ok() and time.time() - t0 < (25 if a.once else 1e9):
         rclpy.spin_once(n, timeout_sec=0.1)
         if last['img'] is None: continue
         img = last['img']; last['img'] = None
         b, st, msg = run(img); hist = (hist + [st])[-10:]
         stable = max(set(hist), key=hist.count)
+        for x in b:
+            if x[0] in (1, 2, 3): confs.setdefault(x[0], []).append(x[1])
         print('\r%-6s %s | %s' % (st, msg, real()) + ' ' * 10, end='', flush=True)
         if gui:
             fr = draw(img, b, st, msg); cv2.putText(fr, {'정지(빨강/노랑)': 'sign_detect: STOP', '초록': 'sign_detect: GREEN', '신호 없음': 'sign_detect: no light'}.get(real().replace('실제 판단: ', ''), 'sign_detect: no reply'), (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 2)
             cv2.imshow('light_check (q: 닫기)', fr)
             if cv2.waitKey(1) & 0xFF == ord('q'): break
-        if a.once and len(hist) >= 5:
-            cv2.imwrite(a.once, draw(img, b, st, msg)); print(); print(stable, msg, '|', real()); sys.exit(0)
-    print()
-    if a.once: print('NONE 앞 카메라 영상을 못 받음: /cam_front 연결 확인'); sys.exit(1)
+        if a.once and len(hist) >= 10:
+            cv2.imwrite(a.once, draw(img, b, st, msg)); print(); print(stable, msg, '|', real()); finish(0)
+    if a.once and not hist: print(); print('NONE 앞 카메라 영상을 못 받음: /cam_front 연결 확인'); sys.exit(1)
+    finish(0)

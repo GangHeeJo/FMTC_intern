@@ -683,7 +683,7 @@ db.collection('teams').onSnapshot(snap=>{
   const mk=(tag,txt,mono)=>{const c=document.createElement(tag);c.textContent=txt;c.style.cssText='padding:.35rem .6rem;border-bottom:1px solid rgba(128,128,128,.3);text-align:left;white-space:nowrap'+(mono?';font-family:monospace':'');return c};
   const hr=document.createElement('tr');H.forEach(h=>hr.appendChild(mk('th',h)));t.appendChild(hr);
   rows.forEach(r=>{const tr=document.createElement('tr');
-    [[r.team+'조'],[r.ssh||'',1],[r.ip||'',1],[r.ssh_active?'켜짐':'꺼짐/미설치'],[r.ros_domain_id||'-'],[r.step||'-'],[r.status||'-'],[(r.step_time||r.updated||'').replace('T',' ').slice(0,16)]].forEach(([x,m])=>tr.appendChild(mk('td',x,m)));
+    [[r.label||r.team+'조'],[r.ssh||'',1],[r.ip||'',1],[r.ssh_active?'켜짐':'꺼짐/미설치'],[r.ros_domain_id||'-'],[r.step||'-'],[r.status||'-'],[(r.step_time||r.updated||'').replace('T',' ').slice(0,16)]].forEach(([x,m])=>tr.appendChild(mk('td',x,m)));
     t.appendChild(tr)});
   box.appendChild(t);
 },e=>say('불러오지 못했습니다.'));

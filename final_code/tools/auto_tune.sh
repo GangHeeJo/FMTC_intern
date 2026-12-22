@@ -10,7 +10,7 @@ export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
 D=~/s1_final; BASE=$D/front_final.yaml
 OUT=~/tune_$(hostname)_$(date +%m%d_%H%M); mkdir -p $OUT ~/s1_logs
 say(){ echo; echo "=== $* ==="; }
-rep(){ ~/s1_final/report.sh "$1" "$2" >/dev/null 2>&1 & }
+rep(){ ~/s1_final/report.sh "$1" "$2" >/dev/null 2>&1; }
 stopall(){ ~/stop_s1.sh >/dev/null 2>&1; sleep 2; }
 trap 'python3 $D/tools/tune_drive.py stop 2>/dev/null; stopall; exit 130' INT
 startlaunch(){ ros2 launch s1_stack s1_stack.launch.py mode:=mission auto_params:=$D/front_final.yaml > ~/s1_logs/launch.log 2>&1 & sleep 16; }

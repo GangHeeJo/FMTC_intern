@@ -14,6 +14,6 @@ if [ -n "$OLD" ]; then cp "$OLD"/front_*_tuned.yaml ~/s1_final/ 2>/dev/null || t
 chmod +x ~/s1_final/*.sh ~/s1_final/tools/*.sh; cp ~/s1_final/stop_s1.sh ~/stop_s1.sh; rm -rf "$T"
 echo "[3/3] 장치 확인"
 for d in /dev/arduino_mega /dev/cam_lane /dev/cam_front /dev/rplidar; do [ -e $d ] || echo "경고: $d 없음 (USB 확인 또는 udev 규칙 필요)"; done
-echo "[OK] 설치 완료 (~/s1_final)"; ~/s1_final/report.sh "1 설치" "완료" >/dev/null 2>&1 &
+echo "[OK] 설치 완료 (~/s1_final)"; ~/s1_final/report.sh "1 설치" "완료" >/dev/null 2>&1
 [ -n "$S1_NORUN" ] && exit 0
 exec bash ~/s1_final/all.sh < /dev/tty      # curl | bash 로 실행해도 키 입력(Enter)을 받도록 터미널을 다시 연결

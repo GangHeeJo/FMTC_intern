@@ -6,7 +6,7 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 echo "$K" | base64 -d > "$T/k" 2>/dev/null && chmod 600 "$T/k" && [ -s "$T/k" ] || exit 0
 export GIT_SSH_COMMAND="ssh -i $T/k -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$T/kh -o ConnectTimeout=10 -p 443"
 G="git -c user.name=team$N -c user.email=team$N@users.noreply.github.com"
-git clone -q --depth 1 ssh://git@ssh.github.com/GangHeeJo/FMTC_teams.git "$T/r" 2>/dev/null || exit 0
+timeout 25 git clone -q --depth 1 ssh://git@ssh.github.com/GangHeeJo/FMTC_teams.git "$T/r" 2>/dev/null || exit 0
 F="$T/r/teams/team$N.json"
 python3 - "$F" "$N" "$1" "$2" <<'PY' || exit 0
 import json, sys, datetime
@@ -17,5 +17,5 @@ d['step'] = step; d['status'] = st; d['step_time'] = datetime.datetime.now().ast
 json.dump(d, open(f, 'w', encoding='utf8'), ensure_ascii=False)
 PY
 cd "$T/r" && $G add -A && $G commit -q -m "team$N: $1 $2" 2>/dev/null || exit 0
-for i in 1 2 3; do $G push -q origin HEAD:main 2>/dev/null && exit 0; $G pull -q --rebase origin main 2>/dev/null; done
+for i in 1 2 3; do timeout 25 $G push -q origin HEAD:main 2>/dev/null && exit 0; $G pull -q --rebase origin main 2>/dev/null; done
 exit 0

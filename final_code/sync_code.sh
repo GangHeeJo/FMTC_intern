@@ -11,6 +11,6 @@ done
 cd ~/s1_ws
 for p in s1_stack sign_detect; do
   if [ $p = sign_detect ] && [ ! -f $W/sign_detect/best_0808.pt ]; then echo "경고: sign_detect 학습 모델(best_0808.pt)이 이 차에 없어 sign_detect 빌드를 건너뜀(신호등 인식 불가). 다른 차에서 이 파일을 복사해 넣으세요."; continue; fi
-  echo "[$p 빌드]"; colcon build --packages-select $p 2>&1 | grep -E "Finished|Failed|error" | head -3
+  echo "[$p 빌드]"; colcon build --packages-select $p 2>&1 | grep -E "Finished|Failed|error" | head -3 | sed "s/^Finished/[OK] 빌드 성공:/; s/^Failed/[실패] 빌드 실패:/"
 done
-echo "맞춤 끝. 백업: $B"
+echo "[OK] 코드 맞춤 끝 (원본 백업: $B)"

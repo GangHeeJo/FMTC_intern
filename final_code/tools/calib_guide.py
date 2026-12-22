@@ -64,4 +64,4 @@ if xs[:, 0].std() > 15: sys.exit('프레임마다 값이 흔들림(표준편차>
 upd.update({'guide_x_v3': gx, 'guide_vp_v3': gv})
 t = open(src, encoding='utf8').read()
 for k, v in upd.items(): t = re.sub(r'(?m)^(\s*%s:\s*)[-0-9.]+' % k, r'\g<1>%.4g' % v if k.startswith('lane') or k == 'vp_y_v3' else r'\g<1>%.0f' % v, t)
-open(dst, 'w', encoding='utf8').write(t); print('저장:', dst, {k: round(v, 1) for k, v in upd.items()})
+open(dst, 'w', encoding='utf8').write(t); print('[OK] 저장:', dst, {k: round(v, 1) for k, v in upd.items()})

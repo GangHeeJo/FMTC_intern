@@ -26,22 +26,22 @@ for i in 1 2 3; do
   if grep -q "CALIB:DONE" ~/s1_logs/launch.log; then
     L=$(grep "val_mid" ~/s1_logs/launch.log | tail -1); echo "$i회: $L"
     echo "$L" | grep -oE "val_mid=?[ :]*[0-9]+" | grep -oE "[0-9]+$" >> $OUT/calib.txt
-  else echo "$i회: 보정 실패(FAILED). 아두이노 USB 확인"; fi
+  else echo "$i회: [실패] 조향 센서 보정 FAILED. 아두이노 USB 확인"; fi
   [ $i -lt 3 ] && stopall
 done
 n=$(wc -l < $OUT/calib.txt)
 [ "$n" -lt 3 ] && { echo "보정 3회 성공 못함 -> 조향 센서/배선 점검 후 다시. 중단"; stopall; exit 2; }
 spread=$(sort -n $OUT/calib.txt | awk 'NR==1{a=$1} {b=$1} END{print b-a}')
-echo "val_mid 폭 $spread (20 이하 안정)"; [ "$spread" -gt 20 ] && echo "경고: 센서 값 흔들림. 이 차는 결과가 일정하지 않을 수 있음"
+echo "val_mid 폭 $spread"; if [ "$spread" -gt 20 ]; then echo "[경고] 센서 값이 흔들림(20 초과). 이 차는 결과가 일정하지 않을 수 있음"; else echo "[OK] 조향 센서 보정 안정 (3회, 폭 20 이하)"; fi
 
 say "3. 카메라 확인"
 python3 $D/scripts/lane_tuning/cam_align.py --once $OUT/cam.png | tee $OUT/cam.txt
-if ! grep -qE "^(OK|MATCHED)" $OUT/cam.txt; then echo "카메라가 기준과 어긋나 보임. 사진: $OUT/cam.png"; read -r -p "  -> 카메라를 다시 맞췄거나 이대로 진행하려면 Enter: " _; fi
+if grep -qE "^(OK|MATCHED)" $OUT/cam.txt; then echo "[OK] 카메라 위치 맞음"; else echo "카메라가 기준과 어긋나 보임. 사진: $OUT/cam.png"; read -r -p "  -> 카메라를 다시 맞췄거나 이대로 진행하려면 Enter: " _; fi
 
 say "3b. 기준값 보정 (카메라 위치가 달라도 조향이 한쪽으로 안 치우치게)"
 echo "지금부터 차 위치가 기준이 됩니다. 직선 구간, 2차선 가운데, 차선과 나란히 정면으로 세우세요."; read -r -p "  -> 세웠으면 Enter (건너뛰기: s 입력 후 Enter): " a
 if [ "$a" != s ]; then
-  PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 $D/tools/calib_guide.py $BASE $OUT/base_cal.yaml && BASE=$OUT/base_cal.yaml
+  PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 $D/tools/calib_guide.py $BASE $OUT/base_cal.yaml && { BASE=$OUT/base_cal.yaml; echo "[OK] 기준값 보정 저장: $BASE"; } || echo "[실패] 기준값 보정 못 함(차선이 안 보이거나 값이 흔들림). 원래 값으로 진행"
 fi
 echo "이후 시험에 쓰는 yaml: $BASE"
 
@@ -59,7 +59,8 @@ trial(){  # trial 이름 min_bottom a_rad b_rad
   sleep 1; kill -INT $BP; sleep 6; stopall
   local sc=$(python3 $D/tools/tune_score.py $OUT/$name/${name}_0.db3 | tee /dev/stderr | grep SCORE | awk '{print $2}')
   [ "$rc" = 3 ] && sc=$(awk "BEGIN{print $sc+50}")      # 차선을 놓쳐 중단된 시험은 감점
-  echo "$name mb=$mb a=$ar b=$br -> 점수 $sc (종료 $rc)" | tee -a $OUT/result.txt
+  case $rc in 0) st="[OK] 완주(시간 종료)";; 3) st="[실패] 차선을 놓쳐 중단(감점)";; *) st="[주의] 비정상 종료($rc)";; esac
+  echo "$st  $name mb=$mb a=$ar b=$br -> 점수 $sc (낮을수록 좋음)" | tee -a $OUT/result.txt
   echo "$name $mb $ar $br $sc" >> $OUT/scores.txt
 }
 best(){ sort -k5 -g $OUT/scores.txt | grep "^$1" | head -1; }
@@ -78,6 +79,6 @@ read -r N MB2 AR2 BR2 SC <<< "$B2"
 Y=$D/front_$(hostname)_tuned.yaml; cp $BASE $Y
 sed -i -E "s/^( *min_bottom_v3: *)[0-9.]+/\1$MB2/; s/^( *a_rad_v3: *)[0-9.eE+-]+/\1$AR2/; s/^( *b_rad_v3: *)[0-9.eE+-]+/\1$BR2/" $Y
 say "6. 결과"; cat $OUT/result.txt
-echo "저장: $Y  (min_bottom $MB2, a_rad $AR2, b_rad $BR2)"
+echo "[OK] 이 차용 설정 저장됨: $Y  (min_bottom $MB2, a_rad $AR2, b_rad $BR2)"
 echo "이제 ~/s1_final/start_best.sh 가 이 파일을 자동으로 씀"
 echo "녹화·사진: $OUT   (점수 가중치는 임의 값이니 녹화를 눈으로도 확인)"

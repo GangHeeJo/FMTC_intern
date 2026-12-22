@@ -4,9 +4,9 @@
 
 **차 노트북 터미널에 이 한 줄이면 설치부터 카메라 확인, 자동 튜닝까지 끝까지 합니다(안내가 나올 때 Enter만 누름).**
 ```
-curl -sL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/install.sh | bash
 ```
-- ssh 등록(처음 한 번, 조 번호와 팀 키 필요): `curl -sL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/register.sh | bash`
+- ssh 등록(처음 한 번, 조 번호와 팀 키 필요): `curl -fsSL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/register.sh | bash`
 - 나중에 평소 실행: `~/s1_final/start_best.sh` (튜닝 결과를 자동으로 씀), 끄기: `~/stop_s1.sh`
 - 카메라만 다시: `~/s1_final/cam.sh`, 튜닝만 다시: `~/s1_final/tools/auto_tune.sh 7`
 

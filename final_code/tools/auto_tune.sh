@@ -10,6 +10,7 @@ export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
 D=~/s1_final; BASE=$D/front_final.yaml
 OUT=~/tune_$(hostname)_$(date +%m%d_%H%M); mkdir -p $OUT ~/s1_logs
 say(){ echo; echo "=== $* ==="; }
+rep(){ ~/s1_final/report.sh "$1" "$2" >/dev/null 2>&1 & }
 stopall(){ ~/stop_s1.sh >/dev/null 2>&1; sleep 2; }
 trap 'python3 $D/tools/tune_drive.py stop 2>/dev/null; stopall; exit 130' INT
 startlaunch(){ ros2 launch s1_stack s1_stack.launch.py mode:=mission auto_params:=$D/front_final.yaml > ~/s1_logs/launch.log 2>&1 & sleep 16; }
@@ -17,9 +18,9 @@ getp(){ grep -E "^ *$1:" $BASE | head -1 | sed -E 's/^[^:]*: *([0-9.eE+-]+).*/\1
 A0=$(getp a_rad_v3); B0=$(getp b_rad_v3)
 
 say "1. 장치 확인"
-for d in /dev/arduino_mega /dev/cam_lane; do [ -e $d ] || { echo "$d 없음: USB 확인 후 다시"; exit 1; }; done
+for d in /dev/arduino_mega /dev/cam_lane; do [ -e $d ] || { echo "$d 없음: USB 확인 후 다시"; rep "3 장치 확인" "$d 없음"; exit 1; }; done
 
-say "2. 조향 센서 보정 3회"
+say "2. 조향 센서 보정 3회"; rep "3 센서 보정" "진행 중"
 stopall; : > $OUT/calib.txt
 for i in 1 2 3; do
   startlaunch
@@ -30,24 +31,24 @@ for i in 1 2 3; do
   [ $i -lt 3 ] && stopall
 done
 n=$(wc -l < $OUT/calib.txt)
-[ "$n" -lt 3 ] && { echo "보정 3회 성공 못함 -> 조향 센서/배선 점검 후 다시. 중단"; stopall; exit 2; }
+[ "$n" -lt 3 ] && { rep "3 센서 보정" "실패"; echo "보정 3회 성공 못함 -> 조향 센서/배선 점검 후 다시. 중단"; stopall; exit 2; }
 spread=$(sort -n $OUT/calib.txt | awk 'NR==1{a=$1} {b=$1} END{print b-a}')
-echo "val_mid 폭 $spread"; if [ "$spread" -gt 20 ]; then echo "[경고] 센서 값이 흔들림(20 초과). 이 차는 결과가 일정하지 않을 수 있음"; else echo "[OK] 조향 센서 보정 안정 (3회, 폭 20 이하)"; fi
+echo "val_mid 폭 $spread"; if [ "$spread" -gt 20 ]; then echo "[경고] 센서 값이 흔들림(20 초과). 이 차는 결과가 일정하지 않을 수 있음"; else echo "[OK] 조향 센서 보정 안정 (3회, 폭 20 이하)"; fi; rep "3 센서 보정" "완료"
 
 say "3. 카메라 확인"
 python3 $D/scripts/lane_tuning/cam_align.py --once $OUT/cam.png | tee $OUT/cam.txt
 if grep -qE "^(OK|MATCHED)" $OUT/cam.txt; then echo "[OK] 카메라 위치 맞음"; else echo "카메라가 기준과 어긋나 보임. 사진: $OUT/cam.png"; read -r -p "  -> 카메라를 다시 맞췄거나 이대로 진행하려면 Enter: " _; fi
 
-say "3b. 기준값 보정 (카메라 위치가 달라도 조향이 한쪽으로 안 치우치게)"
+rep "4 기준값 보정" "진행 중"; say "3b. 기준값 보정 (카메라 위치가 달라도 조향이 한쪽으로 안 치우치게)"
 echo "지금부터 차 위치가 기준이 됩니다. 직선 구간, 2차선 가운데, 차선과 나란히 정면으로 세우세요."; read -r -p "  -> 세웠으면 Enter (건너뛰기: s 입력 후 Enter): " a
 if [ "$a" != s ]; then
   PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 $D/tools/calib_guide.py $BASE $OUT/base_cal.yaml && { BASE=$OUT/base_cal.yaml; echo "[OK] 기준값 보정 저장: $BASE"; } || echo "[실패] 기준값 보정 못 함(차선이 안 보이거나 값이 흔들림). 원래 값으로 진행"
 fi
-echo "이후 시험에 쓰는 yaml: $BASE"
+echo "이후 시험에 쓰는 yaml: $BASE"; [ "$BASE" = "$D/front_final.yaml" ] && rep "4 기준값 보정" "건너뜀/실패" || rep "4 기준값 보정" "완료"
 
 trial(){  # trial 이름 min_bottom a_rad b_rad
   local name=$1 mb=$2 ar=$3 br=$4
-  TN=$((${TN:-0}+1)); echo; echo "--- 시험 $TN/6 ($name): 차가 ${T}초 달립니다. 앞 3 m 비우고 옆에서 지켜보세요. 정지는 Ctrl+C ---"
+  TN=$((${TN:-0}+1)); rep "5 시험 주행 $TN/6" "진행 중"; echo; echo "--- 시험 $TN/6 ($name): 차가 ${T}초 달립니다. 앞 3 m 비우고 옆에서 지켜보세요. 정지는 Ctrl+C ---"
   read -r -p "  -> 차를 매번 같은 출발 위치에 놓고 Enter (건너뛰기: s 입력 후 Enter): " a; [ "$a" = s ] && return
   stopall; startlaunch
   PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 -c "from lane_trace.lane_trace import main; main()" --ros-args --params-file $BASE -p min_bottom_v3:=$mb -p a_rad_v3:=$ar -p b_rad_v3:=$br > ~/s1_logs/lane_trace.log 2>&1 &
@@ -78,7 +79,7 @@ B2=$(sort -k5 -g $OUT/scores.txt | head -1); echo "최종 최고: $B2"
 read -r N MB2 AR2 BR2 SC <<< "$B2"
 Y=$D/front_$(hostname)_tuned.yaml; cp $BASE $Y
 sed -i -E "s/^( *min_bottom_v3: *)[0-9.]+/\1$MB2/; s/^( *a_rad_v3: *)[0-9.eE+-]+/\1$AR2/; s/^( *b_rad_v3: *)[0-9.eE+-]+/\1$BR2/" $Y
-say "6. 결과"; cat $OUT/result.txt
+rep "6 설정 저장" "완료"; say "6. 결과"; cat $OUT/result.txt
 echo "[OK] 이 차용 설정 저장됨: $Y  (min_bottom $MB2, a_rad $AR2, b_rad $BR2)"
 echo "이제 ~/s1_final/start_best.sh 가 이 파일을 자동으로 씀"
 echo "녹화·사진: $OUT   (점수 가중치는 임의 값이니 녹화를 눈으로도 확인)"

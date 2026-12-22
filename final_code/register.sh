@@ -1,8 +1,9 @@
 #!/bin/bash
 # 조별 SSH 접속 정보를 총괄 저장소(FMTC_teams)에 올린다. ssh 서버가 없으면 설치한다.
-#   curl -sL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/register.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/register.sh | bash
 # 필요한 것: 조 번호, 총괄에게 받은 "팀 키"(한 줄). 비밀번호·키는 파일에 남기지 않고 올리는 정보에도 넣지 않는다.
 [ -t 0 ] || exec < /dev/tty
+echo "=== ssh 등록 ==="
 fail(){ echo "[실패] $*"; exit 1; }
 read -r -p "-> 조 번호(숫자만): " N; [[ "$N" =~ ^[0-9]+$ ]] || fail "조 번호는 숫자만 입력하세요"
 echo; echo "=== 1/3 ssh 서버 ==="
@@ -30,6 +31,7 @@ G="git -c user.name=team$N -c user.email=team$N@users.noreply.github.com"
 git clone -q --depth 1 ssh://git@ssh.github.com/GangHeeJo/FMTC_teams.git "$T/r" 2>"$T/err" || { cat "$T/err" | tail -2; fail "저장소 접속 실패 (인터넷, 팀 키 확인)"; }
 printf '{"team": %s, "user": "%s", "ip": "%s", "ssh": "ssh %s@%s", "ssh_active": %s, "host": "%s", "ros_domain_id": "%s", "updated": "%s"}\n' \
   "$N" "$U" "$IP" "$U" "$IP" "$SSH_OK" "$H" "${ROS_DOMAIN_ID:-}" "$(date -Iseconds)" > "$T/r/teams/team$N.json"
+sed -i 's/}$/, "step": "0 ssh 등록", "status": "완료", "step_time": "'"$(date -Iseconds)"'"}/' "$T/r/teams/team$N.json"
 cd "$T/r" && $G add -A && $G commit -q -m "team$N: $U@$IP" || fail "기록 실패"
-for i in 1 2 3; do $G push -q origin HEAD:main 2>"$T/err" && { echo "[OK] 올렸습니다: 조 $N, $U@$IP, ssh 켜짐=$SSH_OK"; echo "총괄 아티팩트에서 확인할 수 있습니다."; exit 0; }; $G pull -q --rebase origin main 2>/dev/null; done
+for i in 1 2 3; do $G push -q origin HEAD:main 2>"$T/err" && { echo "[OK] 올렸습니다: 조 $N, $U@$IP, ssh 켜짐=$SSH_OK"; echo "총괄 아티팩트에서 확인할 수 있습니다."; (umask 077; echo "$N" > ~/.s1_team; echo "$K" > ~/.s1_team_key); echo "(이후 단계 진행 상황도 총괄 표에 자동으로 올라갑니다)"; exit 0; }; $G pull -q --rebase origin main 2>/dev/null; done
 tail -2 "$T/err"; fail "올리기 실패 (다시 실행해 보세요)"

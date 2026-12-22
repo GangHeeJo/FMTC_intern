@@ -1,10 +1,10 @@
 #!/bin/bash
 # 차량 자동 튜닝 한 번에: 장치 점검 -> 조향 센서 보정 3회 -> 카메라 확인 -> 실제 주행 시험(자동 녹화, 자동 정지) -> 점수 비교 -> 이 차용 yaml 저장
-# 사용: ~/s1_final/tools/auto_tune.sh [주행초=10]
+# 사용: ~/s1_final/tools/auto_tune.sh [주행초=7]
 # 차가 움직인다: 옆에 사람, 직선 차로 정면에 세우고 앞 3 m 비움. 주행 중 Ctrl+C = 즉시 정지. 배터리는 만충 가정.
 # 3b: calib_guide.py 가 이 자리에서 조향이 0이 되도록 guide_x_v3/guide_vp_v3 를 맞춤.
 # 1단계: min_bottom_v3 110/130/150 비교. 2단계: 1단계 최고값에서 조향 게인 x0.8/x1.0/x1.2 비교.
-T=${1:-10}
+T=${1:-7}
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
 export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
 D=~/s1_final; BASE=$D/front_final.yaml
@@ -36,10 +36,10 @@ echo "val_mid 폭 $spread (20 이하 안정)"; [ "$spread" -gt 20 ] && echo "경
 
 say "3. 카메라 확인"
 python3 $D/scripts/lane_tuning/cam_align.py --once $OUT/cam.png | tee $OUT/cam.txt
-if ! grep -q "^OK" $OUT/cam.txt; then read -r -p "카메라가 기준과 어긋남($OUT/cam.png 확인). 맞춘 뒤 Enter, 그대로 진행하려면 Enter: " _; fi
+if ! grep -qE "^(OK|MATCHED)" $OUT/cam.txt; then echo "카메라가 기준과 어긋나 보임. 사진: $OUT/cam.png"; read -r -p "  -> 카메라를 다시 맞췄거나 이대로 진행하려면 Enter: " _; fi
 
 say "3b. 기준값 보정 (카메라 위치가 달라도 조향이 한쪽으로 안 치우치게)"
-read -r -p "차를 직선 차로 가운데에, 차선과 나란히 정면으로 세우고 Enter (건너뛰기 s): " a
+echo "지금부터 차 위치가 기준이 됩니다. 직선 구간, 2차선 가운데, 차선과 나란히 정면으로 세우세요."; read -r -p "  -> 세웠으면 Enter (건너뛰기: s 입력 후 Enter): " a
 if [ "$a" != s ]; then
   PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 $D/tools/calib_guide.py $BASE $OUT/base_cal.yaml && BASE=$OUT/base_cal.yaml
 fi
@@ -47,7 +47,8 @@ echo "이후 시험에 쓰는 yaml: $BASE"
 
 trial(){  # trial 이름 min_bottom a_rad b_rad
   local name=$1 mb=$2 ar=$3 br=$4
-  read -r -p "[$name] 차를 출발 위치에 놓고 Enter (건너뛰기 s): " a; [ "$a" = s ] && return
+  TN=$((${TN:-0}+1)); echo; echo "--- 시험 $TN/6 ($name): 차가 ${T}초 달립니다. 앞 3 m 비우고 옆에서 지켜보세요. 정지는 Ctrl+C ---"
+  read -r -p "  -> 차를 매번 같은 출발 위치에 놓고 Enter (건너뛰기: s 입력 후 Enter): " a; [ "$a" = s ] && return
   stopall; startlaunch
   PYTHONPATH=$D/lane_trace:$PYTHONPATH python3 -c "from lane_trace.lane_trace import main; main()" --ros-args --params-file $BASE -p min_bottom_v3:=$mb -p a_rad_v3:=$ar -p b_rad_v3:=$br > ~/s1_logs/lane_trace.log 2>&1 &
   PYTHONPATH=$D/obs_evade:$PYTHONPATH python3 -c "from obs_evade.obs_evade import main; main()" --ros-args --params-file $BASE > ~/s1_logs/obs_evade.log 2>&1 &

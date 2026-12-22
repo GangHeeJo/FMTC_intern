@@ -7,6 +7,6 @@
 curl -sL https://raw.githubusercontent.com/GangHeeJo/FMTC_intern/1221/final_code/install.sh | bash
 ```
 - 나중에 평소 실행: `~/s1_final/start_best.sh` (튜닝 결과를 자동으로 씀), 끄기: `~/stop_s1.sh`
-- 카메라만 다시: `~/s1_final/cam.sh`, 튜닝만 다시: `~/s1_final/tools/auto_tune.sh 10`
+- 카메라만 다시: `~/s1_final/cam.sh`, 튜닝만 다시: `~/s1_final/tools/auto_tune.sh 7`
 
 `fmtc01_참고/front_1222_fmtc01_best.yaml`은 우리 차(fmtc01)를 로스백으로 맞춘 값입니다(참고용, 실차 미검증).

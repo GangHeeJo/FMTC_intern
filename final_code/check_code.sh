@@ -8,5 +8,5 @@ for p in s1_stack sign_detect lane_trace obs_evade steer_net; do
   d=$(diff -rq --exclude=__pycache__ --exclude='*.pyc' --exclude=build --exclude=install --exclude='*.pt' --exclude=test ~/s1_final/$p $W/$p 2>/dev/null | grep -v "^Only in $W/$p")
   if [ -n "$d" ]; then echo "  $p: 최종 코드와 다름"; echo "$d" | sed 's/^/     /' | head -5; case $p in s1_stack|sign_detect) bad=1;; esac; else echo "  $p: 같음"; fi
 done
-[ $bad = 1 ] && echo "주의: s1_stack/sign_detect가 다르면 설정(yaml)이 일부 안 먹을 수 있습니다. 최종 코드로 맞추려면: cp -r ~/s1_final/s1_stack ~/s1_final/sign_detect/sign_detect \$W 후 cd ~/s1_ws && colcon build"
-exit 0
+[ $bad = 1 ] && echo "-> s1_stack/sign_detect가 다르면 설정(yaml)이 일부 안 먹을 수 있어 최종 코드로 맞춥니다."
+exit $bad

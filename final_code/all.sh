@@ -1,8 +1,10 @@
 #!/bin/bash
 # 한 번에 끝까지: 카메라 맞추기 -> 자동 튜닝(보정, 주행 시험, 녹화, 점수, 이 차용 설정 저장). 사람은 안내가 나올 때 Enter만 누름.
 D=~/s1_final
-echo "=== 0/2 차에 설치된 코드가 최종 코드와 같은지 확인 ==="
-$D/check_code.sh
+echo "진행 순서: 0 코드 확인(자동) -> 1 카메라 맞추기(창을 보고 사람이) -> 2 자동 튜닝(조향 센서 보정 -> 기준값 보정 -> 시험 주행 6번).
+각 단계가 끝나면 다음 단계로 자동으로 넘어갑니다. 안내가 '-> ' 로 시작하면 Enter를 누르세요. 중단은 Ctrl+C."
+echo; echo "=== 0/2 차에 설치된 코드가 최종 코드와 같은지 확인 ==="
+$D/check_code.sh || { $D/sync_code.sh; $D/check_code.sh >/dev/null; }
 echo; echo "=== 1/2 카메라 맞추기 ==="
 if [ -z "$DISPLAY" ]; then
   echo "(화면 창을 못 띄우는 터미널이라 창 없이 확인만 합니다. 카메라는 차 노트북 화면에서 ~/s1_final/cam.sh 로 맞추세요)"
@@ -16,5 +18,5 @@ else
   $D/cam.sh
 fi
 echo; echo "=== 2/2 자동 튜닝 ==="
-$D/tools/auto_tune.sh 10 || { echo; echo "튜닝이 중간에 멈췄습니다. 위 메시지를 확인한 뒤 같은 명령을 다시 실행하세요."; exit 1; }
+$D/tools/auto_tune.sh 7 || { echo; echo "튜닝이 중간에 멈췄습니다. 위 메시지를 확인한 뒤 같은 명령을 다시 실행하세요."; exit 1; }
 echo; echo "끝. 이제 평소 실행은: ~/s1_final/start_best.sh (튜닝 결과 자동 사용), 끄기: ~/stop_s1.sh"

@@ -87,8 +87,15 @@ if __name__ == '__main__':
     import rclpy
     from rclpy.node import Node
     from sensor_msgs.msg import Image
+    from std_msgs.msg import Bool
     from cv_bridge import CvBridge
     rclpy.init(); n = Node('light_check'); br = CvBridge(); last = {'img': None}
+    sd = {'stop': None, 'green': None}      # 실제 sign_detect 노드의 판단(최근 5프레임 중 3 이상)
+    n.create_subscription(Bool, '/light_stop', lambda m: sd.update(stop=m.data), 1)
+    n.create_subscription(Bool, '/light_green', lambda m: sd.update(green=m.data), 1)
+    def real():
+        if sd['stop'] is None and sd['green'] is None: return 'sign_detect 응답 없음'
+        return '실제 판단: ' + ('정지(빨강/노랑)' if sd['stop'] else '초록' if sd['green'] else '신호 없음')
     n.create_subscription(Image, '/cam_front/image_raw', lambda m: last.update(img=br.imgmsg_to_cv2(m, 'bgr8')), 1)
     gui = bool(os.environ.get('DISPLAY')) and not a.once; hist = []; t0 = time.time()
     while rclpy.ok() and time.time() - t0 < (12 if a.once else 1e9):
@@ -97,11 +104,12 @@ if __name__ == '__main__':
         img = last['img']; last['img'] = None
         b, st, msg = run(img); hist = (hist + [st])[-10:]
         stable = max(set(hist), key=hist.count)
-        print('\r%-6s %s' % (st, msg) + ' ' * 20, end='', flush=True)
+        print('\r%-6s %s | %s' % (st, msg, real()) + ' ' * 10, end='', flush=True)
         if gui:
-            cv2.imshow('light_check (q: 닫기)', draw(img, b, st, msg))
+            fr = draw(img, b, st, msg); cv2.putText(fr, {'정지(빨강/노랑)': 'sign_detect: STOP', '초록': 'sign_detect: GREEN', '신호 없음': 'sign_detect: no light'}.get(real().replace('실제 판단: ', ''), 'sign_detect: no reply'), (10, 80), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 0), 2)
+            cv2.imshow('light_check (q: 닫기)', fr)
             if cv2.waitKey(1) & 0xFF == ord('q'): break
         if a.once and len(hist) >= 5:
-            cv2.imwrite(a.once, draw(img, b, st, msg)); print(); print(stable, msg); sys.exit(0)
+            cv2.imwrite(a.once, draw(img, b, st, msg)); print(); print(stable, msg, '|', real()); sys.exit(0)
     print()
     if a.once: print('NONE 앞 카메라 영상을 못 받음: /cam_front 연결 확인'); sys.exit(1)

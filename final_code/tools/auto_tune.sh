@@ -6,7 +6,7 @@
 # 1단계: min_bottom_v3 110/130/150 비교. 2단계: 1단계 최고값에서 조향 게인 x0.8/x1.0/x1.2 비교.
 T=${1:-7}
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
-export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
+[ -n "${ROS_DOMAIN_ID:-}" ] || { [ "$(hostname)" = fmtc01 ] && export ROS_DOMAIN_ID=62 || { echo "[중단] ROS_DOMAIN_ID 가 설정 안 됨. ~/.bashrc 에 자기 조 값을 넣고 새 터미널에서 다시 하세요 (다른 조 차와 섞임 방지)"; exit 1; }; }
 D=~/s1_final; BASE=$D/front_final.yaml
 OUT=~/tune_$(hostname)_$(date +%m%d_%H%M); mkdir -p $OUT ~/s1_logs
 say(){ echo; echo "=== $* ==="; }

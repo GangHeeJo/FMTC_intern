@@ -2,7 +2,7 @@
 # 최종 코드 기본 설정으로 시작(오토튠을 했으면 그 결과 사용). 끄기: ~/stop_s1.sh
 # 설치: 이 폴더 전체를 차 노트북 ~/s1_final/ 로 복사 (lane_trace, obs_evade, steer_net, s1_stack, yaml)
 source /opt/ros/humble/setup.bash; source ~/s1_ws/install/setup.bash
-export ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-62}
+[ -n "${ROS_DOMAIN_ID:-}" ] || { [ "$(hostname)" = fmtc01 ] && export ROS_DOMAIN_ID=62 || { echo "[중단] ROS_DOMAIN_ID 가 설정 안 됨. ~/.bashrc 에 자기 조 값을 넣고 새 터미널에서 다시 하세요 (다른 조 차와 섞임 방지)"; exit 1; }; }
 CFG=~/s1_final/front_final.yaml
 [ -f ~/s1_final/front_$(hostname)_tuned.yaml ] && CFG=~/s1_final/front_$(hostname)_tuned.yaml   # 오토튠을 했으면 그 값 사용
 echo "설정: $CFG"

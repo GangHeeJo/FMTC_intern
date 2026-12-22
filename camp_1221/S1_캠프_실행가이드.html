@@ -452,7 +452,7 @@ body.resizing{cursor:col-resize;user-select:none}
 grep CALIB ~/s1_logs/launch.log | tail -5     # val_mid 714~727이면 출발</pre></div>
 <p><b>터미널 2</b> 새 터미널이라 처음에 3줄 먼저</p><div class="cmd"><pre>source /opt/ros/humble/setup.bash
 source ~/s1_ws/install/setup.bash
-export ROS_DOMAIN_ID=62          # 자기 조 값
+echo $ROS_DOMAIN_ID               # 자기 조 번호가 나와야 함 (비어 있거나 다른 조 값이면 켜지 마세요)
 ros2 run s1_stack key_control</pre></div>
 <p><b>키</b> (터미널 2 창을 클릭한 상태에서)</p><ul><li><code>Space</code> 또는 <code>Enter</code>: 출발(자동)</li><li><code>o</code>: 미션 = 장애물 회피·횡단보도 &nbsp; <code>p</code>: 미션 = 수직 주차 (출발 전에 고름)</li><li>달리는 중 <b>아무 키나</b>: 정지</li><li><code>q</code>: 끝내기</li></ul>
 <p><b>끄기</b></p><div class="cmd"><pre>~/stop_s1.sh</pre></div></div>

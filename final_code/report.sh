@@ -9,10 +9,11 @@ G="git -c user.name=team$N -c user.email=team$N@users.noreply.github.com"
 timeout 25 git clone -q --depth 1 ssh://git@ssh.github.com/GangHeeJo/FMTC_teams.git "$T/r" 2>/dev/null || exit 0
 F="$T/r/teams/team$N.json"
 python3 - "$F" "$N" "$1" "$2" <<'PY' || exit 0
-import json, sys, datetime
+import json, sys, datetime, os
 f, n, step, st = sys.argv[1:5]
 try: d = json.load(open(f, encoding='utf8'))
 except Exception: d = {'team': int(n)}
+d['dev'] = ' '.join(n + ('O' if os.path.exists('/dev/' + p) else 'X') for n, p in [('아두이노', 'arduino_mega'), ('라이다', 'rplidar'), ('앞캠', 'cam_front'), ('차선캠', 'cam_lane')])
 d['step'] = step; d['status'] = st; d['step_time'] = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
 json.dump(d, open(f, 'w', encoding='utf8'), ensure_ascii=False)
 PY

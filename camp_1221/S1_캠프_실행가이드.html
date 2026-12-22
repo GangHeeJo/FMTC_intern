@@ -673,7 +673,7 @@ const box=document.getElementById('teamtbl'),msg=document.getElementById('teamms
 const say=t=>{msg.textContent=t;msg.style.display=''};
 let db=null;try{db=await Promise.race([window.claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){}
 if(!db){say('로그인한 상태에서 보입니다.');return}
-const H=['조','접속 명령','IP','ssh','ROS 도메인','진행 단계','상태','갱신'];
+const H=['조','접속 명령','IP','ssh','ROS 도메인','장치','진행 단계','상태','갱신'];
 db.collection('teams').onSnapshot(snap=>{
   const rows=snap.docs.map(d=>d.data()).sort((a,b)=>a.team-b.team);
   box.querySelectorAll('table').forEach(e=>e.remove());
@@ -683,7 +683,7 @@ db.collection('teams').onSnapshot(snap=>{
   const mk=(tag,txt,mono)=>{const c=document.createElement(tag);c.textContent=txt;c.style.cssText='padding:.35rem .6rem;border-bottom:1px solid rgba(128,128,128,.3);text-align:left;white-space:nowrap'+(mono?';font-family:monospace':'');return c};
   const hr=document.createElement('tr');H.forEach(h=>hr.appendChild(mk('th',h)));t.appendChild(hr);
   rows.forEach(r=>{const tr=document.createElement('tr');
-    [[r.label||r.team+'조'],[r.ssh||'',1],[r.ip||'',1],[r.ssh_active?'켜짐':'꺼짐/미설치'],[r.ros_domain_id||'-'],[r.step||'-'],[r.status||'-'],[(r.step_time||r.updated||'').replace('T',' ').slice(0,16)]].forEach(([x,m])=>tr.appendChild(mk('td',x,m)));
+    [[r.label||r.team+'조'],[r.ssh||'',1],[r.ip||'',1],[r.ssh_active?'켜짐':'꺼짐/미설치'],[r.ros_domain_id||'-'],[r.dev||'-'],[r.step||'-'],[r.status||'-'],[(r.step_time||r.updated||'').replace('T',' ').slice(0,16)]].forEach(([x,m])=>tr.appendChild(mk('td',x,m)));
     t.appendChild(tr)});
   box.appendChild(t);
 },e=>say('불러오지 못했습니다.'));

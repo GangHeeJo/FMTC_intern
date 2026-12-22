@@ -33,5 +33,5 @@ printf '{"team": %s, "user": "%s", "ip": "%s", "ssh": "ssh %s@%s", "ssh_active":
   "$N" "$U" "$IP" "$U" "$IP" "$SSH_OK" "$H" "${ROS_DOMAIN_ID:-}" "$(date -Iseconds)" > "$T/r/teams/team$N.json"
 sed -i 's/}$/, "step": "0 ssh 등록", "status": "완료", "step_time": "'"$(date -Iseconds)"'"}/' "$T/r/teams/team$N.json"
 cd "$T/r" && $G add -A && $G commit -q -m "team$N: $U@$IP" || fail "기록 실패"
-for i in 1 2 3; do $G push -q origin HEAD:main 2>"$T/err" && { echo "[OK] 올렸습니다: 조 $N, $U@$IP, ssh 켜짐=$SSH_OK"; echo "총괄 아티팩트에서 확인할 수 있습니다."; (umask 077; echo "$N" > ~/.s1_team; echo "$K" > ~/.s1_team_key); echo "(이후 단계 진행 상황도 총괄 표에 자동으로 올라갑니다)"; exit 0; }; $G pull -q --rebase origin main 2>/dev/null; done
+for i in 1 2 3; do $G push -q origin HEAD:main 2>"$T/err" && { echo "[OK] 올렸습니다: 조 $N, $U@$IP, ssh 켜짐=$SSH_OK"; echo "총괄 아티팩트에서 확인할 수 있습니다."; (umask 077; echo "$N" > ~/.s1_team; echo "$K" > ~/.s1_team_key); echo "(이후 단계 진행 상황도 총괄 표에 자동으로 올라갑니다)"; bash "$(dirname "$0")/report.sh" "0 ssh 등록" "완료" >/dev/null 2>&1; exit 0; }; $G pull -q --rebase origin main 2>/dev/null; done
 tail -2 "$T/err"; fail "올리기 실패 (다시 실행해 보세요)"

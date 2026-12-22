@@ -277,7 +277,7 @@ def lane_detect_v3(image, guide_x, guide_vp, a_rad, b_rad, l_min, s_max, open_k,
                    k_min=0.25, k_max=2.0, l_rel=0.6, l_floor=60, max_jump=80.0, max_jump_cold=200.0, join_px=40.0, join_k=0.3,
                    track_frames=15, steer_max=0.4, sides='LR', max_thick=45.0, fit_top=None, y_look=None,
                    chain_px=40.0, chain_gap=150.0, chain_k=1.2, curve_span=150.0, y_look_curve=None, single_k_max=9.0,
-                   min_bottom=None, a_rad_curve=None, h_run=0):
+                   min_bottom=None, a_rad_curve=None, h_run=0, short_len=0):
     """정면 카메라(10/19~)용: 왼쪽 선과 오른쪽 선을 따로 찾아 차로 중앙 위치와 소실점으로 조향.
     선은 x = k·y + b 로 맞춤(k = dx/dy). 화면에서 왼쪽 선은 아래로 갈수록 왼쪽(k<0), 오른쪽 선은 오른쪽(k>0).
     흰 덩어리 중 길쭉하고(min_elong) 기울기가 적당한(k_min~k_max: 가로선·보닛 위 세로 모서리·납작한 구석 제외) 것이 후보.
@@ -429,6 +429,9 @@ def lane_detect_v3(image, guide_x, guide_vp, a_rad, b_rad, l_min, s_max, open_k,
     else:
         x_c = at(fits['R'], y_eval) - lane_width / 2.0
         x_vp = at(fits['R'], vp_y)
+    # 짧은 선 한 조각(점선 한 칸 등)만 보이면 소실점까지 늘린 값이 크게 흔들리므로 소실점 항을 기준값으로 두고 안 씀(장애물 구간)
+    if len(fits) == 1 and short_len > 0 and last_metrics.get('chain_' + next(iter(fits)), (0, 0, 10 ** 6))[2] < short_len:
+        x_vp = guide_vp
     cv2.circle(overlay, (int(x_c), y_eval), 6, (0, 255, 0), -1)
     cv2.circle(overlay, (int(guide_x), y_eval), 6, (255, 255, 255), 2)
     # 소실점은 화면 위 밖에 있으므로 맨 위에 x만 표시
@@ -712,13 +715,13 @@ class LaneMaskingNode(Node):
                      ('k_min_v3', 0.25), ('max_thick_v3', 45.0), ('fit_top_v3', -1), ('y_look_v3', -1),
                      ('guide_x_v3_l1', -1.0), ('guide_vp_v3_l1', -1.0), ('ki_v3', 0.0), ('int_max_v3', 0.12),
                      ('track_frames_v3', 15), ('y_look_curve_v3', -1), ('int_gate_v3', 1.0), ('single_k_max_v3', 9.0),
-                     ('min_bottom_v3', -1), ('a_rad_curve_v3', -1.0), ('h_run_v3', 0)):
+                     ('min_bottom_v3', -1), ('a_rad_curve_v3', -1.0), ('h_run_v3', 0), ('short_len_v3', 0)):
             dp(n, v)
         self.v3 = {n: self.get_parameter(n).value for n in ('guide_x_v3', 'guide_vp_v3', 'a_rad_v3', 'b_rad_v3',
                    'open_k_v3', 'roi_top_v3', 'roi_bot_v3', 'y_eval_v3', 'lane_width_v3', 'vp_y_v3',
                    'l_rel_v3', 'l_floor_v3', 'steer_max_v3', 'sides_v3', 'k_min_v3', 'max_thick_v3',
                    'fit_top_v3', 'y_look_v3', 'guide_x_v3_l1', 'guide_vp_v3_l1', 'ki_v3', 'int_max_v3', 'track_frames_v3',
-                   'y_look_curve_v3', 'int_gate_v3', 'single_k_max_v3', 'min_bottom_v3', 'a_rad_curve_v3', 'h_run_v3')}
+                   'y_look_curve_v3', 'int_gate_v3', 'single_k_max_v3', 'min_bottom_v3', 'a_rad_curve_v3', 'h_run_v3', 'short_len_v3')}
         # 방식 3 적분 보정: 차가 한쪽으로 끌려(10/19: 2차선·1차선 모두 계속 오른쪽 보정이 필요) 목표보다 실선 쪽에서
         # 균형을 잡는 것을 없앰. 중앙 위치 오차(px) × ki_v3 × 시간(초)을 쌓아 조향에 더함(±int_max_v3 rad)
         self.v3_int = 0.0
@@ -847,7 +850,7 @@ class LaneMaskingNode(Node):
                 single_k_max=float(v3['single_k_max_v3']) if in_lane1 else 9.0,
                 min_bottom=int(v3['min_bottom_v3']) if int(v3['min_bottom_v3']) >= 0 else None,
                 a_rad_curve=float(v3['a_rad_curve_v3']) if float(v3['a_rad_curve_v3']) >= 0 else None,
-                h_run=int(v3['h_run_v3']))
+                h_run=int(v3['h_run_v3']), short_len=int(v3['short_len_v3']))
             now_i = time.time()
             ki = float(v3['ki_v3'])
             if self.lane_changing or ki <= 0.0 or self.drive_mode != 1:

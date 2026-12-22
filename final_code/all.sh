@@ -1,0 +1,18 @@
+#!/bin/bash
+# 한 번에 끝까지: 카메라 맞추기 -> 자동 튜닝(보정, 주행 시험, 녹화, 점수, 이 차용 설정 저장). 사람은 안내가 나올 때 Enter만 누름.
+D=~/s1_final
+echo "=== 1/2 카메라 맞추기 ==="
+if [ -z "$DISPLAY" ]; then
+  echo "(화면 창을 못 띄우는 터미널이라 창 없이 확인만 합니다. 카메라는 차 노트북 화면에서 ~/s1_final/cam.sh 로 맞추세요)"
+else
+  if [ ! -f $D/scripts/lane_tuning/cam_ref_local.png ]; then
+    echo "이 차의 기준 사진이 아직 없습니다. 차를 직선 2차선 가운데에 차선과 나란히 세우고,"
+    echo "바닥 점선·오른쪽 실선이 하늘색 선에 겹치게 카메라를 돌린 뒤 창에서 s 키, 끝나면 q 키를 누르세요."
+    $D/cam.sh --lane
+  fi
+  echo "초록 MATCHED(±2 px)가 나오게 카메라를 맞추고 q 키로 닫으세요."
+  $D/cam.sh
+fi
+echo; echo "=== 2/2 자동 튜닝 ==="
+$D/tools/auto_tune.sh 20
+echo; echo "끝. 이제 평소 실행은: ~/s1_final/start_best.sh (튜닝 결과 자동 사용), 끄기: ~/stop_s1.sh"

@@ -24,9 +24,12 @@ def measure(im):
 
 def draw(im):
     dx, dy, sc = measure(im)
-    ok = sc > 0.75 and abs(dx) <= 6 and abs(dy) <= 6
+    seen = sc > 0.75
+    matched = seen and abs(dx) <= 2 and abs(dy) <= 2      # 2 px 이내면 맞은 것으로 봄(0 0까지 안 맞춰도 됨)
+    ok = seen and abs(dx) <= 6 and abs(dy) <= 6
     c = (0, 220, 0) if ok else (0, 0, 255)
-    txt = 'CANNOT SEE MOUNT' if sc <= 0.75 else f"{'OK' if ok else 'MOVE'}  dx {dx:+d}  dy {dy:+d}"
+    word = 'MATCHED' if matched else ('OK' if ok else 'MOVE')
+    txt = 'CANNOT SEE MOUNT' if not seen else f"{word}  dx {dx:+d}  dy {dy:+d}"
     cv2.rectangle(im, (X, Y), (480, 425), (0, 220, 0), 2)
     if sc > 0.75:
         cv2.rectangle(im, (X + dx, Y + dy), (480 + dx, 425 + dy), c, 2)

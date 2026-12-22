@@ -57,7 +57,7 @@ trial(){  # trial 이름 min_bottom a_rad b_rad
   local BP=$!; sleep 3
   python3 $D/tools/tune_drive.py $T 2.5; local rc=$?
   sleep 1; kill -INT $BP; sleep 6; stopall
-  local sc=$(python3 $D/tools/tune_score.py $OUT/$name/${name}_0.db3 | tee /dev/stderr | grep SCORE | awk '{print $2}')
+  local so=$(python3 $D/tools/tune_score.py $OUT/$name/${name}_0.db3); echo "$so"; local sc=$(echo "$so" | grep SCORE | awk '{print $2}')
   [ "$rc" = 3 ] && sc=$(awk "BEGIN{print $sc+50}")      # 차선을 놓쳐 중단된 시험은 감점
   case $rc in 0) st="[OK] 완주(시간 종료)";; 3) st="[실패] 차선을 놓쳐 중단(감점)";; *) st="[주의] 비정상 종료($rc)";; esac
   echo "$st  $name mb=$mb a=$ar b=$br -> 점수 $sc (낮을수록 좋음)" | tee -a $OUT/result.txt

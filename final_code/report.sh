@@ -17,36 +17,49 @@ d['dev'] = ' '.join(n + ('O' if os.path.exists('/dev/' + p) else 'X') for n, p i
 try:
     import glob, re, socket, subprocess
     H = os.path.expanduser('~'); host = socket.gethostname()
-    dirs = sorted(glob.glob(H + '/tune_*'), key=os.path.getmtime)
-    det = {}
-    if dirs:
-        T = dirs[-1]; det['dir'] = os.path.basename(T)
-        def rd(n):
+    runs = []
+    for T in sorted(glob.glob(H + '/tune_*_*_*'), key=os.path.getmtime)[-8:]:
+        def rd(n, T=T):
             try: return open(T + '/' + n, encoding='utf8', errors='ignore').read().strip()
             except Exception: return ''
+        r = {'dir': os.path.basename(T)}
+        q = re.search(r'_(\d{4})_(\d{2})(\d{2})$', T)
+        if q: r['t'] = q.group(2) + ':' + q.group(3)
         c = [int(x) for x in rd('calib.txt').split() if x.lstrip('-').isdigit()]
-        if c: det['calib'] = c
+        if c: r['calib'] = c
         m = re.match(r'(\S+)\s+dx\s*([+-]?\d+)\s+dy\s*([+-]?\d+)', rd('cam.txt'))
-        if m: det['cam'] = {'s': m.group(1), 'dx': int(m.group(2)), 'dy': int(m.group(3))}
-        tr = []
+        if m: r['cam'] = {'s': m.group(1), 'dx': int(m.group(2)), 'dy': int(m.group(3))}
+        try: cache = json.loads(rd('stats.json') or '{}')
+        except Exception: cache = {}
+        tr = []; dirty = False
         for ln in rd('scores.txt').splitlines():
             p = ln.split()
             if len(p) >= 5:
                 t = {'n': p[0], 'mb': p[1], 'a': p[2], 'b': p[3], 'sc': float(p[4])}
-                try:
-                    o = subprocess.run(['python3', H + '/s1_final/tools/tune_score.py'] + glob.glob(T + '/' + p[0] + '/*.db3'), capture_output=True, text=True, timeout=30).stdout
-                    q = re.search(r'차선놓침 (\d+)%.*조향포화 (\d+)%', o)
-                    if q: t['lost'] = int(q.group(1)); t['sat'] = int(q.group(2))
-                except Exception: pass
+                if p[0] in cache: t.update(cache[p[0]])
+                else:
+                    try:
+                        o = subprocess.run(['python3', H + '/s1_final/tools/tune_score.py'] + glob.glob(T + '/' + p[0] + '/*.db3'), capture_output=True, text=True, timeout=30).stdout
+                        q = re.search(r'차선놓침 (\d+)%.*조향포화 (\d+)%', o)
+                        if q: t['lost'] = int(q.group(1)); t['sat'] = int(q.group(2)); cache[p[0]] = {'lost': t['lost'], 'sat': t['sat']}; dirty = True
+                    except Exception: pass
                 tr.append(t)
-        if tr: det['trials'] = tr
-    y = H + '/s1_final/front_' + host + '_tuned.yaml'
-    if os.path.exists(y):
-        s = open(y, encoding='utf8', errors='ignore').read(); pr = {}
-        for k in ('min_bottom_v3', 'a_rad_v3', 'b_rad_v3'):
-            q = re.search(r'^\s*' + k + r':\s*([0-9.]+)', s, re.M)
-            if q: pr[k] = q.group(1)
-        det['params'] = pr
+        if dirty:
+            try: open(T + '/stats.json', 'w', encoding='utf8').write(json.dumps(cache))
+            except Exception: pass
+        if tr: r['trials'] = tr
+        if len(r) > 2: runs.append(r)
+    det = {}
+    if runs:
+        det = dict(runs[-1]); det['runs'] = runs
+        done = [r for r in runs if r.get('trials')]
+        y = H + '/s1_final/front_' + host + '_tuned.yaml'
+        if done and os.path.exists(y):
+            s = open(y, encoding='utf8', errors='ignore').read(); pr = {}
+            for k in ('min_bottom_v3', 'a_rad_v3', 'b_rad_v3'):
+                q = re.search(r'^\s*' + k + r':\s*([0-9.]+)', s, re.M)
+                if q: pr[k] = q.group(1)
+            done[-1]['params'] = pr; det['params'] = pr if det.get('trials') else det.get('params')
     d['detail'] = det
 except Exception:
     pass

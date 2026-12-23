@@ -18,7 +18,7 @@ try:
     import glob, re, socket, subprocess
     H = os.path.expanduser('~'); host = socket.gethostname()
     runs = []
-    for T in sorted(glob.glob(H + '/tune_*_*_*'), key=os.path.getmtime)[-8:]:
+    for T in sorted(glob.glob(H + '/tune_*_*_*'), key=lambda p: p.rsplit('_', 2)[-2:])[-8:]:
         def rd(n, T=T):
             try: return open(T + '/' + n, encoding='utf8', errors='ignore').read().strip()
             except Exception: return ''

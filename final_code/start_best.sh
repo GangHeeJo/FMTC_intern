@@ -13,4 +13,10 @@ sleep 10
 PYTHONPATH=$HOME/s1_final/lane_trace:$PYTHONPATH python3 -c "from lane_trace.lane_trace import main; main()" --ros-args --params-file $CFG > ~/s1_logs/lane_trace.log 2>&1 &
 PYTHONPATH=$HOME/s1_final/obs_evade:$PYTHONPATH python3 -c "from obs_evade.obs_evade import main; main()" --ros-args --params-file $CFG > ~/s1_logs/obs_evade.log 2>&1 &
 ros2 run sign_detect sign_detect --ros-args --params-file $CFG > ~/s1_logs/sign_detect.log 2>&1 &
+# 주행 기록(문제 생겼을 때 원인 분석): ~/drive_bags/<날짜_시각>/ 에 제어값 로스백(bag)과 사진(frames, 초당 2장). 영상 전체를 녹화하는 것보다 용량이 수십 분의 1.
+# ~/stop_s1.sh 로 끄면 같이 끝남. 기록 안 하려면 S1_NOBAG=1 을 앞에 붙임
+if [ -z "${S1_NOBAG:-}" ]; then R=~/drive_bags/$(date +%m%d_%H%M%S); mkdir -p $R
+  ros2 bag record -o $R/bag /cmd_lane /cmd_out /drive_mode /lane_detected /light_stop /light_green /cross_stop > ~/s1_logs/bag.log 2>&1 &
+  python3 ~/s1_final/tools/frame_saver.py $R/frames 2 > ~/s1_logs/frames.log 2>&1 &
+  echo "주행 기록 중: $R"; fi
 echo "켬(최적 설정). 보정: grep CALIB ~/s1_logs/launch.log | tail -5  (val_mid 714~727이면 출발)"
